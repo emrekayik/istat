@@ -1,4 +1,6 @@
 const builtinFunctions = [
+  ["multireg", "multireg(x, y, intercept)", "Regression"],
+  ["multipleRegression", "multipleRegression(x, y, intercept)", "Regression"],
   ["filterRows", "filterRows(rows, predicate)", "Table operations"],
   ["groupBy", "groupBy(rows, key)", "Table operations"],
   ["setSeed", "setSeed(seed)", "Random sampling"],

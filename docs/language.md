@@ -233,3 +233,16 @@ end
 ```
 
 TypeScript exports `filterRows` and `groupBy` with generic record types.
+
+## Multiple linear regression
+
+`multireg(X, y)` / `multipleRegression(X, y)` fits one response using multiple
+predictor columns. `X` has one observation per row and one feature per column.
+The result contains `intercept`, slope `coefficients`, `r2` and `predict(row)`.
+An optional third argument `false` fits through the origin (with uncentered R²).
+The solver uses scaled Householder QR and rejects rank-deficient predictors.
+
+```istat
+model = multireg([0 0; 1 0; 0 1; 1 1], [1 3 4 6]);
+model.predict([3 4]) % 19
+```

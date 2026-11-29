@@ -310,6 +310,13 @@ export class Environment {
     );
 
     // --- Matrix and Linear Algebra ---
+    this.registerFunction("multireg", (x, y, intercept = true) =>
+      istat.multipleRegression(x, toArray(y), Boolean(intercept)),
+    );
+    this.registerFunction("multipleRegression", (x, y, intercept = true) =>
+      istat.multipleRegression(x, toArray(y), Boolean(intercept)),
+    );
+
     this.registerFunction("transpose", (data) => istat.transpose(data));
     this.registerFunction("matmul", (a, b) => istat.matmul(a, b));
     this.registerFunction("dot", (a, b) => istat.dot(toArray(a), toArray(b)));
