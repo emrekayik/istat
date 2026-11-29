@@ -340,17 +340,19 @@ export class Environment {
     );
 
     // --- istat Random ---
+    const random = istat.createRandom();
+    this.registerFunction("setSeed", (seed) => random.setSeed(Number(seed)));
     this.registerFunction("runif", (min = 0, max = 1) =>
-      istat.runif(Number(min), Number(max)),
+      random.runif(Number(min), Number(max)),
     );
     this.registerFunction("rnormSingle", (mean = 0, std = 1) =>
-      istat.rnormSingle(Number(mean), Number(std)),
+      random.rnormSingle(Number(mean), Number(std)),
     );
     this.registerFunction("rnorm", (n, mean = 0, std = 1) =>
-      istat.rnorm(Number(n), Number(mean), Number(std)),
+      random.rnorm(Number(n), Number(mean), Number(std)),
     );
     this.registerFunction("runifArray", (n, min = 0, max = 1) =>
-      istat.runifArray(Number(n), Number(min), Number(max)),
+      random.runifArray(Number(n), Number(min), Number(max)),
     );
 
     // --- istat Sorting ---

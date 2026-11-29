@@ -206,3 +206,13 @@ console.log(env.get("x"));      // [1, 2, 3, 4, 5]
 ```
 
 Pass the same `Environment` to successive `evaluate` calls to retain variables between them.
+
+## Reproducible random samples
+
+`setSeed(seed)` resets the current environment's random stream. Seeds are unsigned
+32-bit integers. `setSeed(42); rnorm(5)` reproduces the same sample every time;
+separate REPL sessions keep independent streams. Use `runif`, `runifArray`,
+`rnormSingle` and `rnorm` for uniform and normal samples. In TypeScript,
+`createRandom(seed)` returns an independent stream with the same methods;
+`setSeed` also controls the library's default stream. Samples are limited to one
+million elements. This generator is intended for simulation, not cryptography.
