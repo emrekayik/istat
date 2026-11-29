@@ -2,6 +2,10 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("rejects mismatched scatter coordinates rather than inventing points", () => {
+    expect(() => evaluate("scatter([1 2 3], [10])")).toThrow("equal lengths");
+    expect(() => evaluate("scatter([1], [10 20])")).toThrow("equal lengths");
+  });
   it("does not turn imported missing values into zero", () => {
     const env = createEnvironment();
     env.set("values", [2, null, 4]);

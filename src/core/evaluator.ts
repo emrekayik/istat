@@ -443,7 +443,10 @@ export class Environment {
     this.registerFunction("scatter", (x, y, title?: string) => {
       const ax = toArray(x);
       const ay = toArray(y);
-      const points: [number, number][] = ax.map((v, i) => [v, ay[i] ?? 0]);
+      if (ax.length !== ay.length) {
+        throw new RangeError(`scatter: x and y must have equal lengths (x: ${ax.length}, y: ${ay.length})`);
+      }
+      const points: [number, number][] = ax.map((v, i) => [v, ay[i]!]);
       const svg = istat.scatterToSvg(points, { title });
       this.registerChart({ kind: "scatter", title, points, svg });
       return svg;
