@@ -47,6 +47,13 @@ jobs:
           test -f dist/istat/types/index.d.ts
           node --input-type=module -e 'import { mean } from "./dist/istat/index.js"; if (mean([1, 2, 3]) !== 2) process.exit(1)'
 
+      - name: Build website
+        run: |
+          bun run build:site
+          test -f dist/site/index.html
+          test -f dist/site/assets/app.js
+          test -f dist/site/data/docs.json
+
       - name: Read VS Code extension version
         id: extension
         run: echo "version=$(node -p "require('./vscode-extension/package.json').version")" >> "$GITHUB_OUTPUT"

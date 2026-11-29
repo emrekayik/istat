@@ -80,6 +80,27 @@ console.log(model.predict(4)); // 9
 
 See the [library reference](docs/library.md) for the exported modules and API overview.
 
+## Website
+
+The public website lives at [emrekayik.github.io/istat](https://emrekayik.github.io/istat/).
+It includes a bilingual (English/Turkish) landing page, the language, library, and
+CLI documentation, and a browser playground that runs the interpreter locally in
+the tab. The playground bundles `examples/measurements.csv`,
+`examples/records.json`, and `examples/measurements.xlsx`; `readData` can read
+those files, and file writes trigger a download.
+
+Build and preview the site locally:
+
+```sh
+bun run build:site
+bun run preview:site
+```
+
+The site is written to `dist/site/` and deployed to GitHub Pages by
+`.github/workflows/pages.yml` on every push to `main` (or manually from the
+Actions tab). Asset paths are relative, so the build also works from a project
+subpath such as `/istat/`.
+
 ## Development
 
 ```sh
@@ -87,6 +108,7 @@ bun run test          # Run tests
 bun run typecheck     # Type-check the project
 bun run build         # Build the CLI
 bun run build:library # Build the distributable statistics library
+bun run build:site    # Build the static website
 ```
 
 GitHub Actions runs checks and creates CLI, library (`.tgz`), and VS Code (`.vsix`)
@@ -99,5 +121,8 @@ artifacts for pushes and pull requests. Push a tag matching the library version
 - `src/core/` — parser, AST, and interpreter
 - `src/grammar.peggy` — language grammar
 - `src/istat/` — statistics library and SVG rendering
+- `web/` — static website source (landing page, playground, styles, i18n)
+- `docs/` — English documentation; `docs/tr/` contains the Turkish translations
+- `scripts/build-site.ts` — static site build
 - `examples/` — runnable `.istat` scripts
 - `test/` — CLI-language and library tests

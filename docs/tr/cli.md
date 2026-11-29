@@ -1,0 +1,136 @@
+# CLI rehberi
+
+iStat, depo kökünden Bun ile çalıştırılır. Paket betiği argümanları `src/index.ts` dosyasına iletir:
+
+```sh
+bun run istat --help
+```
+
+CLI'ın dört komutu vardır: `editor`, `eval`, `run` ve `repl`. `istat` komutunu argümansız çalıştırmak REPL'i açar.
+
+## `editor`
+
+Dil, kütüphane ve CLI dokümantasyonunu, çalıştırılabilir iStat örneklerini ve Ace kod editörünü içeren yerel tarayıcı tabanlı iStat Studio'yu başlatır:
+
+```sh
+bun run istat editor
+```
+
+Editör yalnızca `127.0.0.1` üzerinde sunulur ve CLI ile aynı yorumlayıcıyı kullanır. Bir örnek kategorisi seçin, kodu düzenleyin, ardından **Çalıştır** düğmesine tıklayın veya `Ctrl+Enter` (`macOS`'te `⌘+Enter`) tuşlarına basın. Örnek betikler; yorumlayıcının yerleşik istatistik, matris, olasılık, regresyon, veri içe aktarma, zamanlama, matematik ve grafik fonksiyonlarının çalıştırılabilir gösterimlerini içerir. Her betik çalıştırması yeni bir ortamla başlar. Altındaki etkileşimli konsol, komutlar arasında değişkenleri korur; her seferinde bir ifade girin ve incelemek için `vars`, konsol oturumunu sıfırlamak için `clear` kullanın.
+
+Seçenekler:
+
+| Seçenek | Açıklama |
+| --- | --- |
+| `-p, --port <number>` | Yerel sunucu portu (varsayılan `4173`; `0` boş bir port seçer) |
+
+## `eval`
+
+Bir dize olarak iletilen ifadeyi veya birden çok deyimi değerlendirir:
+
+```sh
+bun run istat eval -i 'x = 1:5; mean(x)'
+```
+
+Seçenekler:
+
+| Seçenek | Açıklama |
+| --- | --- |
+| `-i, --input <code>` | Değerlendirilecek kod |
+| `-j, --json` | Girdiyi, son sonucu ve değişkenleri JSON olarak yazdırır |
+| `-s, --svg <path>` | Son sonuç SVG işaretlemesiyse SVG olarak kaydeder |
+
+Örneğin, `bun run istat eval -i 'x = [1, 2, 2, 3]; plotHist(x, 4, "Counts")' --svg histogram.svg` grafik ifadesini değerlendirir ve SVG'sini `histogram.svg` dosyasına yazar. `plotLine`, `bar` ve `scatter` de SVG işaretlemesi döndürür; bu nedenle aynı bayrak her grafik türü için çalışır. Kaydedilen işaretleme terminale yazdırılmaz. Son sonuç SVG işaretlemesi değilse iStat bir uyarı yazdırır ve dosya oluşturmaz.
+
+`--json` ile kaydedilen yol bir `svg` alanı olarak eklenir ve kaydetme onayı stderr'e yazılır; böylece stdout geçerli JSON olarak kalır.
+
+## `run`
+
+Bir dosyadan betik çalıştırır:
+
+```sh
+bun run istat run examples/analysis.istat
+```
+
+Yol konumsal olarak, `-f/--file` ile veya doğrudan `istat` sonrasında iletilebilir:
+
+```sh
+bun run istat run -f examples/analysis.istat
+bun run istat examples/analysis.istat
+```
+
+> `bun run -f examples/analysis.istat` iStat'a ulaşmaz: Bun, `-f` argümanını paket betiğinden önce ayrıştırır ve `Invalid Argument '-f'` hatasıyla çıkar. Yukarıdaki komutlardan birini kullanın (veya Bun'un betik yankısını gizlemek için `bun --silent istat run ...`).
+
+Komut `.istat` ve `.m` dosyalarını kabul eder. Diğer uzantılar uyarı üretir, ancak dosya yine de çalıştırılmaya çalışılır. Sonunda noktalı virgül olmayan deyimler yazdırılır. Sondaki noktalı virgül deyimin normal çıktısını bastırır.
+
+Seçenekler:
+
+| Seçenek | Açıklama |
+| --- | --- |
+| `-f, --file <path>` | Çalıştırılacak betik dosyası |
+| `-s, --svg <path>` | Son sonuç SVG işaretlemesiyse SVG olarak kaydeder |
+
+`eval` komutunda olduğu gibi, kaydedilen SVG işaretlemesi normal çıktıdan çıkarılır ve son sonuç SVG değilse `--svg` dosya yazmak yerine uyarı verir.
+
+## `repl`
+
+Kalıcı bir etkileşimli oturum başlatır:
+
+```sh
+bun run istat
+bun run istat repl
+```
+
+`istat` komutunu komutsuz çalıştırmak REPL'i başlatır; böylece istem hemen kullanılabilir. Bunun yerine komut listesini yazdırmak için `--help` geçin.
+
+Bir terminalde başlatıldığında REPL; oturum başlığı, oturum dökümü, değişken kenar çubuğu, grafik paneli ve düzenlenebilir giriş içeren bir OpenTUI ekranı açar. Başlık değişken, grafik ve komut sayılarını izler; kenar çubuğu mevcut değişkenleri özetler ve her komuttan sonra güncellenir.
+
+Grafik fonksiyonları, `saveSvg` ve `--svg` için SVG işaretlemesi döndürmeye devam ederken grafik panelinde Unicode grafikler olarak doğrudan çizilir. Yeni bir grafik paneli otomatik olarak açar. Panel bir histogram, çizgi grafiği, çubuk grafiği veya saçılım grafiği gösterebilir; döküm metinsel sonucu korur. iStat, oturum boyunca oluşturulan grafikleri saklar; böylece grafik geçmişi tuşlarıyla bunlara geri dönebilirsiniz.
+
+| Tuş | Eylem |
+| --- | --- |
+| Yukarı / Aşağı | Önceki komutları geri çağırır |
+| Page Up / Page Down | Oturum dökümünü kaydırır |
+| F2 | Grafik panelini gösterir veya gizler |
+| F3 | Değişken kenar çubuğunu gösterir veya gizler |
+| F4 | Tam ekran grafik görünümünü açar/kapatır |
+| F5 | Geçmişteki sonraki grafiği gösterir |
+| F6 | Geçmişteki önceki grafiği gösterir |
+| Ctrl+L | Dökümü temizler |
+| Ctrl+C | REPL'den çıkar |
+
+Girdi boru hattından geldiğinde veya terminal arayüzü kullanılamadığında REPL, satır odaklı istemi kullanır.
+
+Yerleşik REPL komutları:
+
+| Komut | Açıklama |
+| --- | --- |
+| `who`, `whos`, `vars` | Geçerli oturumdaki değişkenleri listeler |
+| `clear` | Kullanıcı değişkenlerini temizler |
+| `help`, `?` | REPL yardımını yazdırır |
+| `exit`, `quit` | REPL'den çıkar |
+
+## Çıktı biçimleri
+
+CLI çerçevesi; `--help`, `--version` ve komut hataları gibi yerleşik çıktılarını bir terminalde okunabilir metin, stdout boru hattına bağlıyken JSON olarak biçimlendirir. Açıkça seçmek için genel `--format json|yaml|md|toon` bayrağını geçin. `eval --json` bayrağı ayrıdır: değerlendirme sonucunun kendisini biçimlendirir.
+
+## Hata davranışı
+
+CLI, ayrıştırma ve çalışma zamanı hatalarını bildirir ve başarısız `eval` ve `run` komutları için sıfır olmayan bir durum koduyla çıkar. Eksik girdi, dosya yolu veya betik dosyası, sıfır olmayan durum koduyla açık bir hata olarak bildirilir.
+
+## Betik örneği
+
+```istat
+x = 1:10;
+y = 2.5 * x + 4;
+
+avg = mean(y)
+model = linreg(x, y);
+prediction = model.predict(11)
+```
+
+Desteklenen sözdizimi ve yerleşik fonksiyonlar için [dil referansına](language.md) bakın.
+
+Studio, kodu beş saniyelik bir son tarihle ayrı worker'larda değerlendirir. Etkin bir betiği veya REPL komutunu iptal etmek için **Durdur** düğmesini kullanın. İptal ve zaman aşımı, o worker'ın oturumunu sıfırlar; diğer oturumlar kullanılabilir kalır. En fazla 32 oturum saklanır ve 30 dakika boyunca boşta kalan oturumlar sona erer. Yorumlayıcı yürütmesi ayrıca döngüler ve fonksiyon çağrıları arasında bir milyon adımlık bir bütçeyi paylaşır, özyinelemeyi 128 çağrıyla ve oluşturulan aralıkları bir milyon öğeyle sınırlar. Büyük tembel `for` aralıkları `break` ile erken durdurulduğunda desteklenmeye devam eder.
+
+Studio'nun **Aç** ve **Kaydet** düğmeleri betik dosyalarını içe aktarır ve indirir. Düzenlemeler tarayıcıda yerel olarak saklanır ve yeniden yüklemede geri yüklenir; bir örnek seçmek editör içeriğini açıkça değiştirir. Grafikler konsolun altında görsel önizlemeler olarak görünür ve en fazla 20 önizleme saklanır.
