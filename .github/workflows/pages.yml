@@ -35,6 +35,7 @@ jobs:
       - name: Verify website output
         run: |
           test -f dist/site/index.html
+          test -f dist/site/playground/index.html
           test -f dist/site/assets/app.js
           test -f dist/site/data/docs.json
 

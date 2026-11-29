@@ -96,6 +96,41 @@ if (!result.success) {
 }
 
 cpSync(join(root, "web/index.html"), join(output, "index.html"));
+const homeHtml = await Bun.file(join(root, "web/index.html")).text();
+const playgroundHtml = await new HTMLRewriter()
+  .on("html", { element(element) { element.setAttribute("data-site-root", "../"); } })
+  .on("body", { element(element) { element.setAttribute("data-page", "playground"); } })
+  .on("title", { element(element) { element.setInnerContent("iStat Playground — browser workspace"); } })
+  .on('meta[property="og:title"]', { element(element) { element.setAttribute("content", "iStat Playground — browser workspace"); } })
+  .on('meta[property="og:url"]', { element(element) {
+    element.setAttribute("content", new URL("playground/", element.getAttribute("content")!).href);
+  } })
+  .on(".hero, .stats-strip, .features-section, .install-section, [data-open-playground]", {
+    element(element) { element.remove(); },
+  })
+  .on(".section-heading h2", { element(element) {
+    element.tagName = "h1";
+    element.setAttribute("data-i18n", "workspace.title");
+    element.setInnerContent("Your iStat workspace");
+  } })
+  .on(".site-nav", { element(element) {
+    element.prepend('<a href="../" data-i18n="nav.home">Home</a>', { html: true });
+  } })
+  .on("a, link, script", { element(element) {
+    for (const attribute of ["href", "src"]) {
+      const value = element.getAttribute(attribute);
+      if (!value) continue;
+      if (value === "./playground/") {
+        element.setAttribute(attribute, "#playground");
+        element.setAttribute("aria-current", "page");
+      } else if (value.startsWith("./")) element.setAttribute(attribute, `../${value.slice(2)}`);
+      else if (value === "#features" || value === "#install") element.setAttribute(attribute, `../${value}`);
+    }
+    if (element.getAttribute("class") === "brand") element.setAttribute("href", "../");
+  } })
+  .transform(new Response(homeHtml)).text();
+mkdirSync(join(output, "playground"), { recursive: true });
+await Bun.write(join(output, "playground/index.html"), playgroundHtml);
 cpSync(join(root, "web/styles.css"), join(output, "styles.css"));
 cpSync(join(root, "web/favicon.svg"), join(assetsOutput, "favicon.svg"));
 

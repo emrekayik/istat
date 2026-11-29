@@ -609,6 +609,7 @@ button {
 }
 
 .section-heading h2,
+.section-heading h1,
 .install-copy h2 {
   margin: 0;
   font-size: clamp(1.85rem, 3.2vw, 2.7rem);
@@ -1586,4 +1587,25 @@ select:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Dedicated playground shares the editor, examples and docs with the homepage. */
+.playground-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+body[data-page="playground"] .shell { width: min(100% - 48px, 1560px); }
+body[data-page="playground"] .playground-section { padding-block: 40px; }
+body[data-page="playground"] .studio { height: max(780px, calc(100dvh - 280px)); }
+body[data-page="playground"] .site-nav [aria-current="page"] { color: var(--text); }
+
+@media (max-width: 1024px) {
+  body[data-page="playground"] .studio { height: auto; }
+}
+
+@media (max-width: 640px) {
+  body[data-page="playground"] .shell { width: calc(100% - 28px); }
 }

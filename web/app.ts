@@ -26,7 +26,8 @@ type Environment = ReturnType<typeof createEnvironment>;
 type StatusKind = "ready" | "running" | "success" | "error";
 
 const LANGUAGE_KEY = "istat-language";
-const ACE_BASE = new URL("./assets/ace/", document.baseURI).href;
+const SITE_ROOT = new URL(document.documentElement.dataset.siteRoot ?? "./", document.baseURI);
+const ACE_BASE = new URL("./assets/ace/", SITE_ROOT).href;
 
 const exampleSelect = mustGet<HTMLSelectElement>("example-select");
 const docsSelect = mustGet<HTMLSelectElement>("docs-select");
@@ -130,7 +131,7 @@ function updateChartToggleLabel(): void {
 
 function applyTranslations(): void {
   document.documentElement.lang = language;
-  document.title = t("meta.title");
+  document.title = t(document.body.dataset.page === "playground" ? "workspace.metaTitle" : "meta.title");
   const description = document.querySelector<HTMLMetaElement>(
     'meta[name="description"]'
   );
@@ -385,6 +386,7 @@ function runRepl(code: string): void {
 }
 
 function loadScript(src: string): Promise<void> {
+  src = new URL(src, SITE_ROOT).href;
   const existing = loadedScripts.get(src);
   if (existing) return existing;
 
@@ -632,7 +634,7 @@ function setupHashNavigation(): void {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  const response = await fetch(new URL(path, SITE_ROOT));
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }

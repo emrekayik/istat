@@ -101,6 +101,11 @@ The site is written to `dist/site/` and deployed to GitHub Pages by
 Actions tab). Asset paths are relative, so the build also works from a project
 subpath such as `/istat/`.
 
+The homepage keeps its embedded playground for trying examples. A dedicated
+workspace is also available at `playground/` (for example,
+`https://emrekayik.com/istat/playground/`), linked from the navigation and the
+homepage example area. Both pages share the interpreter, examples, and docs.
+
 Before the first deployment, open the repository's **Settings → Pages** and set
 **Build and deployment → Source** to **GitHub Actions**. The workflow's default
 token can deploy an existing Pages site; it cannot enable Pages for the first

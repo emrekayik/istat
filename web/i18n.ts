@@ -4,6 +4,10 @@ export type Messages = Record<string, string>;
 
 export const messages: Record<Language, Messages> = {
   en: {
+    "nav.home": "Home",
+    "playground.openPage": "Open full playground ↗",
+    "workspace.title": "Your iStat workspace",
+    "workspace.metaTitle": "iStat Playground — browser workspace",
     "meta.title": "iStat — statistics for the terminal and the web",
     "meta.description": "iStat is a Bun-native statistical environment: a small language, a TypeScript statistics library, SVG charts, and a live browser playground.",
     "a11y.skip": "Skip to the playground",
@@ -128,6 +132,10 @@ export const messages: Record<Language, Messages> = {
     "app.copyError": "Could not copy to the clipboard.",
   },
   tr: {
+    "nav.home": "Ana sayfa",
+    "playground.openPage": "Playground’ı ayrı sayfada aç ↗",
+    "workspace.title": "iStat çalışma alanın",
+    "workspace.metaTitle": "iStat Playground — tarayıcı çalışma alanı",
     "meta.title": "iStat — terminal ve web için istatistik",
     "meta.description": "iStat; küçük bir dil, tipli bir TypeScript istatistik kütüphanesi, SVG grafikler ve tarayıcıda çalışan canlı bir playground sunan, Bun tabanlı bir istatistik ortamıdır.",
     "a11y.skip": "Playground'a geç",
