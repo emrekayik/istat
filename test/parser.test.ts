@@ -2,6 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("applies unary math to every matrix element", () => {
+    expect(evaluate("sqrt([1 4; 9 16])").lastValue).toEqual([[1, 2], [3, 4]]);
+    expect(evaluate("-[1 2; 3 4]").lastValue).toEqual([[-1, -2], [-3, -4]]);
+    expect(evaluate("+[1 2; 3 4]").lastValue).toEqual([[1, 2], [3, 4]]);
+    expect(evaluate("~[0 1; 2 0]").lastValue).toEqual([[1, 0], [0, 1]]);
+  });
   it("evaluates basic arithmetic and variables", () => {
     const env = createEnvironment();
     const result = evaluate("a = 10; b = 20; c = a + b * 2", env);

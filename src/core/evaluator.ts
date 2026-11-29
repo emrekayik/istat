@@ -381,12 +381,8 @@ export class Environment {
     );
 
     // Vectorizable Math functions
-    const unaryMath = (fn: (x: number) => number) => (val: any) => {
-      if (Array.isArray(val)) {
-        return val.map((x) => (typeof x === "number" ? fn(x) : x));
-      }
-      return fn(Number(val));
-    };
+    const unaryMath = (fn: (x: number) => number) => (val: any) =>
+      mapElements(val, (value) => fn(Number(value)));
 
     this.registerFunction("sqrt", unaryMath(Math.sqrt));
     this.registerFunction("abs", unaryMath(Math.abs));
@@ -581,6 +577,12 @@ function toArray(data: any): number[] {
 
 function toUnknownArray(data: any): any[] {
   return Array.isArray(data) ? data : [data];
+}
+
+function mapElements(value: any, fn: (value: any) => any): any {
+  return Array.isArray(value)
+    ? value.map((item) => mapElements(item, fn))
+    : fn(value);
 }
 
 function toLabelArray(data: any): string[] {
@@ -820,13 +822,13 @@ function evaluateExpression(node: Expression, env: Environment): any {
     case "UnaryExpression": {
       const arg = evalExpr(node.argument, env);
       if (node.operator === "-") {
-        return Array.isArray(arg) ? arg.map((x) => -x) : -arg;
+        return mapElements(arg, (x) => -x);
       }
       if (node.operator === "+") {
-        return Array.isArray(arg) ? arg.map((x) => +x) : +arg;
+        return mapElements(arg, (x) => +x);
       }
       if (node.operator === "!" || node.operator === "~") {
-        return Array.isArray(arg) ? arg.map((x) => (x ? 0 : 1)) : !arg;
+        return Array.isArray(arg) ? mapElements(arg, (x) => isTruthy(x) ? 0 : 1) : !isTruthy(arg);
       }
       throw new Error(`Unsupported unary operator '${node.operator}'`);
     }
