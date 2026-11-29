@@ -39,6 +39,7 @@ jobs:
       - name: Build CLI and library packages
         run: |
           bun run build
+          bun run test:package
           bun run build:library
           test -f dist/istat/types/index.d.ts
           mkdir -p dist/packages
@@ -51,7 +52,7 @@ jobs:
           cd vscode-extension
           npx --yes @vscode/vsce package --out "../dist/packages/istat-language-support-${extension_version}.vsix"
           cd ..
-          tar -czf "dist/packages/istat-cli-${GITHUB_REF_NAME}.tar.gz" -C dist index.js grammar.peggy public docs
+          tar -czf "dist/packages/istat-cli-${GITHUB_REF_NAME}.tar.gz" -C dist/cli .
 
       - name: Create GitHub Release
         env:

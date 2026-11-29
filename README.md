@@ -12,6 +12,11 @@ iStat is a Bun-based command-line statistics environment with its own statistica
 bun install
 ```
 
+For a CLI archive downloaded from a release, extract it, run
+`bun install --production` inside the extracted directory, then use
+`bun index.js` (or `bun index.js editor`). The archive includes its runtime
+dependency manifest; installation selects the native TUI package for your platform.
+
 ## Use the CLI
 
 Evaluate an expression or a sequence of statements:

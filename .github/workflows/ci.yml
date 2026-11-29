@@ -42,6 +42,7 @@ jobs:
       - name: Build CLI and library
         run: |
           bun run build
+          bun run test:package
           bun run build:library
           test -f dist/istat/types/index.d.ts
           node --input-type=module -e 'import { mean } from "./dist/istat/index.js"; if (mean([1, 2, 3]) !== 2) process.exit(1)'
@@ -67,9 +68,6 @@ jobs:
           name: istat-packages
           path: |
             dist/packages/*
-            dist/index.js
-            dist/grammar.peggy
-            dist/public/
-            dist/docs/
+            dist/cli/
           if-no-files-found: error
           retention-days: 30

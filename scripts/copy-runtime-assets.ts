@@ -2,9 +2,25 @@ import { cpSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const output = join(root, "dist");
+const output = join(root, "dist/cli");
 
 mkdirSync(output, { recursive: true });
 cpSync(join(root, "src/grammar.peggy"), join(output, "grammar.peggy"));
 cpSync(join(root, "src/editor/public"), join(output, "public"), { recursive: true });
 cpSync(join(root, "docs"), join(output, "docs"), { recursive: true });
+const source = await Bun.file(join(root, "package.json")).json();
+await Bun.write(join(output, "package.json"), JSON.stringify({
+  name: "istat-cli",
+  version: source.version,
+  type: "module",
+  private: true,
+  bin: { istat: "./index.js" },
+  dependencies: {
+    "@opentui/core": source.dependencies["@opentui/core"],
+    "ace-builds": source.dependencies["ace-builds"],
+  },
+}, null, 2) + "\n");
+await Bun.write(join(output, "INSTALL.txt"),
+  "Requires Bun. In this directory run: bun install --production\n" +
+  "Then run: bun index.js eval -i 'mean([1,2,3])'\n" +
+  "Start Studio: bun index.js editor\n");
