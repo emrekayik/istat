@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
-import { createEnvironment, evaluate, formatValue } from "../core/parser";
+import { EditorRuntime } from "./runtime";
 import { editorExamples } from "./examples";
 
 const publicDirectory = join(import.meta.dir, "public");
@@ -16,7 +16,7 @@ const docsDirectory =
 const aceDirectory = dirname(
   fileURLToPath(import.meta.resolve("ace-builds/src-noconflict/ace.js"))
 );
-const replEnvironments = new Map<string, ReturnType<typeof createEnvironment>>();
+const runtime = new EditorRuntime();
 
 const documents = {
   language: { title: "Language reference", file: "language.md" },
@@ -98,132 +98,31 @@ export async function handleEditorRequest(request: Request): Promise<Response> {
     return jsonResponse(editorExamples);
   }
 
-  if (request.method === "POST" && url.pathname === "/api/repl") {
+  if (request.method === "POST" && ["/api/evaluate", "/api/repl"].includes(url.pathname)) {
     const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (contentLength > 100_000) {
-      return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
-    }
-
+    if (contentLength > 100_000) return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
     let payload: unknown;
-    try {
-      payload = await request.json();
-    } catch {
-      return jsonResponse({ error: "Request body must be valid JSON" }, 400);
-    }
-    if (
-      typeof payload !== "object" ||
-      payload === null ||
-      !("code" in payload) ||
-      typeof payload.code !== "string" ||
-      !("sessionId" in payload) ||
-      typeof payload.sessionId !== "string" ||
-      !/^[a-zA-Z0-9_-]{1,128}$/.test(payload.sessionId)
-    ) {
-      return jsonResponse(
-        { error: "Request must include string 'code' and valid 'sessionId' fields" },
-        400
-      );
-    }
-    if (payload.code.length > 100_000) {
-      return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
-    }
-
-    const env =
-      replEnvironments.get(payload.sessionId) ?? createEnvironment();
-    replEnvironments.set(payload.sessionId, env);
-    const input = payload.code.trim();
-
-    try {
-      let outputs: string[];
-      let result = "";
-      if (input === "clear") {
-        env.clearVariables();
-        outputs = ["All session variables cleared."];
-      } else if (["vars", "who", "whos"].includes(input)) {
-        const variables = [...env.getVariables()].filter(([name]) => name !== "ans");
-        outputs =
-          variables.length === 0
-            ? ["No variables defined."]
-            : [
-                variables
-                  .map(([name, value]) => `${name} =\n${formatValue(value)}`)
-                  .join("\n\n"),
-              ];
-      } else if (input === "help" || input === "?") {
-        outputs = ["Enter iStat expressions; use vars, clear, or help."];
-      } else {
-        const evaluation = evaluate(payload.code, env);
-        outputs = evaluation.outputs.map((output) => output.formatted);
-        result = formatValue(evaluation.lastValue);
-      }
-
-      return jsonResponse({ outputs, result });
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      const sourceLocation =
-        "sourceLocation" in failure ? failure.sourceLocation : undefined;
-      const parserLocation =
-        "location" in failure ? failure.location : undefined;
-      return jsonResponse(
-        {
-          error: failure.message,
-          location: sourceLocation ?? parserLocation,
-        },
-        400
-      );
-    }
-  }
-
-  if (request.method === "POST" && url.pathname === "/api/evaluate") {
-    const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (contentLength > 100_000) {
-      return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
-    }
-
-    let payload: unknown;
-    try {
-      payload = await request.json();
-    } catch {
-      return jsonResponse({ error: "Request body must be valid JSON" }, 400);
-    }
-    if (
-      typeof payload !== "object" ||
-      payload === null ||
-      !("code" in payload) ||
-      typeof payload.code !== "string"
-    ) {
+    try { payload = await request.json(); }
+    catch { return jsonResponse({ error: "Request body must be valid JSON" }, 400); }
+    if (typeof payload !== "object" || payload === null || !("code" in payload) || typeof payload.code !== "string") {
       return jsonResponse({ error: "Request must include a string 'code' field" }, 400);
     }
-    if (payload.code.length > 100_000) {
-      return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
+    const repl = url.pathname === "/api/repl";
+    let sessionId: string | undefined;
+    if (repl) {
+      if (!("sessionId" in payload) || typeof payload.sessionId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(payload.sessionId)) {
+        return jsonResponse({ error: "Request must include a valid 'sessionId' field" }, 400);
+      }
+      sessionId = payload.sessionId;
     }
-
+    if (Buffer.byteLength(payload.code, "utf8") > 100_000) return jsonResponse({ error: "Code exceeds the 100 KB limit" }, 413);
     try {
-      const env = createEnvironment();
-      const result = evaluate(payload.code, env);
-      return jsonResponse({
-        outputs: result.outputs.map((output) => output.formatted),
-        result: formatValue(result.lastValue),
-        variables: [...env.getVariables()]
-          .filter(([name]) => name !== "ans")
-          .map(([name, value]) => ({
-            name,
-            formatted: formatValue(value),
-          })),
-      });
+      return jsonResponse(await runtime.run(payload.code, sessionId, request.signal));
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      const sourceLocation =
-        "sourceLocation" in failure ? failure.sourceLocation : undefined;
-      const parserLocation =
-        "location" in failure ? failure.location : undefined;
-      return jsonResponse(
-        {
-          error: failure.message,
-          location: sourceLocation ?? parserLocation,
-        },
-        400
-      );
+      return jsonResponse({ error: failure.message,
+        location: "sourceLocation" in failure ? failure.sourceLocation : undefined,
+      }, failure.message.includes("time limit") ? 408 : request.signal.aborted ? 499 : failure.message.includes("busy") ? 429 : 400);
     }
   }
 

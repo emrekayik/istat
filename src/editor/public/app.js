@@ -16,6 +16,13 @@ const docsToc = document.querySelector("#docs-toc");
 const output = document.querySelector("#output");
 const status = document.querySelector("#editor-status");
 const runButton = document.querySelector("#run-button");
+const stopButton = document.querySelector("#stop-button");
+let scriptController = null;
+let replController = null;
+stopButton.addEventListener("click", () => {
+  scriptController?.abort();
+  replController?.abort();
+});
 const replForm = document.querySelector("#repl-form");
 const replInput = document.querySelector("#repl-input");
 const replSubmit = document.querySelector(".repl-submit");
@@ -95,9 +102,12 @@ async function runCode() {
     return;
   }
   runButton.disabled = true;
+  scriptController = new AbortController();
+  stopButton.disabled = false;
   setStatus("Çalışıyor…", "running");
   try {
     const response = await fetch("/api/evaluate", {
+      signal: scriptController.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code }),
@@ -116,10 +126,12 @@ async function runCode() {
     appendConsoleOutput(`▶ Script\n${sections.join("\n\n") || "Kod hatasız çalıştı."}`);
     setStatus("Tamamlandı", "success");
   } catch (error) {
-    appendConsoleOutput(`Script error: ${error.message}`);
+    appendConsoleOutput(error.name === "AbortError" ? "Çalıştırma durduruldu. Oturum sıfırlandı." : `Script error: ${error.message}`);
     setStatus("Hata", "error");
   } finally {
     runButton.disabled = false;
+    scriptController = null;
+    stopButton.disabled = !replController;
   }
 }
 
@@ -134,9 +146,12 @@ async function runReplCommand(event) {
   appendConsoleOutput(`iStat ❯ ${code}`);
   replInput.disabled = true;
   replSubmit.disabled = true;
+  replController = new AbortController();
+  stopButton.disabled = false;
 
   try {
     const response = await fetch("/api/repl", {
+      signal: replController.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code, sessionId: replSessionId }),
@@ -145,11 +160,13 @@ async function runReplCommand(event) {
     if (!response.ok) throw new Error(result.error ?? "Komut çalıştırılamadı.");
     appendConsoleOutput(result.outputs.join("\n") || "Komut tamamlandı.");
   } catch (error) {
-    appendConsoleOutput(`Error: ${error.message}`);
+    appendConsoleOutput(error.name === "AbortError" ? "Çalıştırma durduruldu. Oturum sıfırlandı." : `Error: ${error.message}`);
   } finally {
     replInput.disabled = false;
     replSubmit.disabled = false;
     replInput.focus();
+    replController = null;
+    stopButton.disabled = !scriptController;
   }
 }
 

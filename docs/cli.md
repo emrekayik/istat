@@ -142,3 +142,11 @@ prediction = model.predict(11)
 ```
 
 See the [language reference](language.md) for supported syntax and built-in functions.
+
+Studio evaluates code in separate workers with a five-second deadline. Use
+**Durdur** to cancel an active script or REPL command. Cancellation and timeouts
+reset that worker's session; other sessions remain available. Up to 32 sessions
+are retained, and sessions idle for 30 minutes expire. Interpreter execution also
+shares a one-million-step budget across loops and function calls, limits recursion
+to 128 calls, and limits materialized ranges to one million elements. Large lazy
+`for` ranges remain supported when stopped early with `break`.

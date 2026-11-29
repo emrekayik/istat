@@ -2,6 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("bounds empty for loops and materialized ranges", () => {
+    expect(() => evaluate("for i = 1:1000001\nend")).toThrow("execution budget");
+    expect(() => evaluate("x = 1:1000001;")).toThrow("Range exceeds");
+    expect(evaluate("for i = 1:1000000000000\n break;\nend").lastValue).toBeUndefined();
+  });
   it("uses right-associative powers with exponentiation before unary signs", () => {
     expect(evaluate("2^3^2").lastValue).toBe(512);
     expect(evaluate("-2^2").lastValue).toBe(-4);

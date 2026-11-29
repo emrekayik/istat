@@ -30,6 +30,8 @@ export class Environment {
   private functions = new Map<string, (...args: any[]) => any>();
   private charts = new Map<string, ChartInfo>();
   private outputSink?: ExecutionResult["outputs"];
+  private remainingSteps = 1_000_000;
+  private callDepth = 0;
 
   constructor(private readonly parent?: Environment) {
     if (!parent) {
@@ -45,8 +47,21 @@ export class Environment {
     if (this.parent) return this.parent.captureOutput(outputs, run);
     // Nested user functions share the caller's display stream.
     if (this.outputSink) return run();
+    this.remainingSteps = 1_000_000;
     this.outputSink = outputs;
     try { return run(); } finally { this.outputSink = undefined; }
+  }
+
+  consumeStep(): void {
+    if (this.parent) return this.parent.consumeStep();
+    if (--this.remainingSteps < 0) throw new RangeError("Maximum execution budget exceeded (1,000,000 steps)");
+  }
+
+  call<T>(fn: () => T): T {
+    if (this.parent) return this.parent.call(fn);
+    if (this.callDepth >= 128) throw new RangeError("Maximum function call depth (128) exceeded");
+    this.callDepth++;
+    try { return fn(); } finally { this.callDepth--; }
   }
 
   private display(message: string): void {
@@ -61,6 +76,7 @@ export class Environment {
       return;
     }
     this.charts.set(chart.svg, chart);
+    if (this.charts.size > 100) this.charts.delete(this.charts.keys().next().value!);
   }
 
   /** Returns the structured chart that produced an SVG string, when available. */
@@ -662,6 +678,7 @@ export function evaluate(
   }
 
   function executeStatement(stmt: Statement): any {
+    env.consumeStep();
     switch (stmt.type) {
       case "BreakStatement":
         if (loopDepth === 0)
@@ -729,6 +746,7 @@ export function evaluate(
         loopDepth++;
         try {
           for (const item of items) {
+            env.consumeStep();
             env.set(stmt.variable, item);
             try {
               loopVal = executeStatementList(stmt.body);
@@ -756,6 +774,7 @@ export function evaluate(
         loopDepth++;
         try {
           while (isTruthy(evalExpr(stmt.test, env))) {
+            env.consumeStep();
             if (++iterations > maxIterations) {
               throw new RangeError(
                 "Maximum loop iterations (1,000,000) exceeded",
@@ -792,6 +811,7 @@ export function evaluate(
 
 function evalExpr(node: Expression, env: Environment): any {
   try {
+    env.consumeStep();
     return evaluateExpression(node, env);
   } catch (error) {
     if (
@@ -823,7 +843,12 @@ function evaluateExpression(node: Expression, env: Environment): any {
       return env.get(node.name);
 
     case "RangeExpression": {
-      return [...iterateRange(node, env)];
+      const values: number[] = [];
+      for (const value of iterateRange(node, env)) {
+        if (values.length >= 1_000_000) throw new RangeError("Range exceeds the 1,000,000 element limit");
+        values.push(value);
+      }
+      return values;
     }
 
     case "ArrayLiteral": {
@@ -876,7 +901,7 @@ function evaluateExpression(node: Expression, env: Environment): any {
           throw new TypeError(`'${node.callee.property}' is not a function`);
         }
         const args = node.args.map((a) => evalExpr(a, env));
-        return method.apply(obj, args);
+        return env.call(() => method.apply(obj, args));
       }
 
       // 2. Direct identifier call: fn(args) or array index: arr(1) / mat(2, 1)
@@ -884,7 +909,7 @@ function evaluateExpression(node: Expression, env: Environment): any {
         const target = env.get(node.callee.name);
         if (typeof target === "function") {
           const args = node.args.map((a) => evalExpr(a, env));
-          return target(...args);
+          return env.call(() => target(...args));
         }
         if (Array.isArray(target)) {
           if (node.args.length === 1) {
@@ -927,7 +952,7 @@ function evaluateExpression(node: Expression, env: Environment): any {
         throw new TypeError("Expression is not callable");
       }
       const args = node.args.map((a) => evalExpr(a, env));
-      return fn(...args);
+      return env.call(() => fn(...args));
     }
 
     case "IndexExpression": {

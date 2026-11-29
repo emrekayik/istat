@@ -8,6 +8,13 @@ mkdirSync(output, { recursive: true });
 cpSync(join(root, "src/grammar.peggy"), join(output, "grammar.peggy"));
 cpSync(join(root, "src/editor/public"), join(output, "public"), { recursive: true });
 cpSync(join(root, "docs"), join(output, "docs"), { recursive: true });
+const workerBuild = await Bun.build({
+  entrypoints: [join(root, "src/editor/worker.ts")],
+  outdir: output,
+  target: "bun",
+  naming: "worker.js",
+});
+if (!workerBuild.success) throw new AggregateError(workerBuild.logs, "Studio worker build failed");
 const source = await Bun.file(join(root, "package.json")).json();
 await Bun.write(join(output, "package.json"), JSON.stringify({
   name: "istat-cli",
