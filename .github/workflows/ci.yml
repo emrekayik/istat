@@ -54,6 +54,17 @@ jobs:
           test -f dist/site/assets/app.js
           test -f dist/site/data/docs.json
 
+      - name: Verify clean CLI installation
+        # Test the documented archive installation without checkout dependencies.
+        # This catches undeclared runtime imports hidden by local node_modules.
+        run: |
+          isolated_cli="$(mktemp -d)"
+          cp -R dist/cli/. "$isolated_cli/"
+          cd "$isolated_cli"
+          bun install --production
+          bun --no-install index.js eval -i 'mean([1,2,3])' --json > result.json
+          node -e 'if (require("./result.json").result !== 2) process.exit(1)'
+
       - name: Read VS Code extension version
         id: extension
         run: echo "version=$(node -p "require('./vscode-extension/package.json').version")" >> "$GITHUB_OUTPUT"

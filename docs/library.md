@@ -89,6 +89,58 @@ linearRegression(x, y).predict(5);   // 11
 polynomialRegression(x, y, 1).r2;   // 1
 ```
 
+`multipleRegression(X, y, includeIntercept = true)` accepts a matrix of predictor
+rows and a response vector. Its result contains slope `coefficients`, `intercept`,
+`r2`, and `predict(row)`. It uses scaled Householder QR and rejects rank-deficient
+models. Without an intercept, R² uses the uncentered total sum of squares.
+
+## Statistical inference
+
+Flat exports: `tTest`, `welchTTest`, `meanConfidenceInterval`, `studentTCdf`,
+and `studentTQuantile`.
+
+`tTest(data, nullMean = 0, level = 0.95)` performs a two-sided one-sample t test.
+`welchTTest(x, y, level = 0.95)` compares independent means without requiring equal
+variances. Both return `TTestResult`: `statistic`, `degreesOfFreedom`, `pValue`,
+`estimate`, `nullValue`, and `confidenceInterval`. The latter has `lower`, `upper`
+and `level` fields. `meanConfidenceInterval(data, level = 0.95)` returns the same
+interval shape for one population mean. Inputs need at least two finite values;
+tests require positive standard error. Clean missing observations explicitly.
+The level must be strictly between zero and one.
+
+Student t inference assumes independent observations and approximately normal
+populations for small samples. See the [language reference](language.md#hypothesis-tests-and-confidence-intervals)
+for assumptions, examples and numerical references.
+
+## Random sampling
+
+`createRandom(seed?)` creates an independent stream exposing `setSeed`, `runif`,
+`runifArray`, `rnormSingle`, and `rnorm`. Repeating an unsigned 32-bit seed
+reproduces samples. Flat sampling functions use a default stream controlled by
+the flat `setSeed` export. Calls with no seed use `Math.random`; seeded streams
+use Mulberry32. Sampling is limited to one million elements per call.
+
+```ts
+import { createRandom } from "./src/istat";
+const simulation = createRandom(42);
+simulation.rnorm(5, 10, 2);
+```
+
+## Record tables
+
+`filterRows(rows, predicate)` returns matching records in their original order.
+`groupBy(rows, fieldOrCallback)` returns groups keyed by string representations of
+field or callback values. Keys may be strings, numbers, booleans or null. Missing
+fields throw; empty input returns an empty collection. Both preserve the input
+and retain references to its original records.
+
+```ts
+import { filterRows, groupBy } from "./src/istat";
+const rows = [{ team: "A", score: 10 }, { team: "B", score: 20 }];
+filterRows(rows, row => row.score >= 15);
+groupBy(rows, "team");
+```
+
 ## Data import and export
 
 The `io` namespace and flat exports provide `readData`, `readCsv`, `readXlsx`, `readJson`, `writeData`, `writeCsv`, `writeXlsx`, `writeJson`, and `column`. Relative paths are resolved from `process.cwd()`. `readData` and `writeData` infer CSV, XLSX/XLS, or JSON from the file extension. CSV and spreadsheet readers return row records by default, using the first row as headers; pass `false` for the `header` argument to get arrays instead. `readXlsx` accepts an optional worksheet name or zero-based index (default: first sheet). `column(rows, key)` extracts a record field by name or an array-row column by 1-based numeric index.
