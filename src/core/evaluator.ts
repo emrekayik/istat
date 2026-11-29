@@ -551,12 +551,10 @@ function* iterateRange(
   if (step === 0) throw new RangeError("Range step cannot be 0");
 
   const epsilon = Math.abs(step) * 1e-9;
-  for (
-    let value = start;
-    step > 0 ? value <= end + epsilon : value >= end - epsilon;
-    value += step
-  ) {
-    yield Number(value.toFixed(10));
+  for (let index = 0; ; index++) {
+    const value = start + index * step;
+    if (step > 0 ? value > end + epsilon : value < end - epsilon) break;
+    yield Math.abs(value - end) <= epsilon ? end : value;
     if (value + step === value) {
       throw new RangeError(
         `Range step ${step} is too small to advance from ${value}`,
@@ -1061,12 +1059,16 @@ function isMatrixValue(value: unknown[]): value is number[][] {
   return value.length > 0 && value.every((row) => Array.isArray(row));
 }
 
+function formatNumber(value: number): string {
+  return Number(value.toPrecision(12)).toString();
+}
+
 export function formatValue(val: any, indent = "  "): string {
   if (val === undefined) return "";
   if (val === null) return "null";
   if (typeof val === "number") {
     if (Number.isInteger(val)) return val.toString();
-    return Number(val.toFixed(6)).toString();
+    return formatNumber(val);
   }
   if (typeof val === "boolean") {
     return val ? "true" : "false";
@@ -1080,18 +1082,18 @@ export function formatValue(val: any, indent = "  "): string {
       // 2D Matrix
       const rows = val.map(
         (row: any[]) =>
-          `${indent}[ ${row.map((x: any) => (typeof x === "number" ? Number(x.toFixed(4)).toString() : String(x))).join(", ")} ]`,
+          `${indent}[ ${row.map((x: any) => (typeof x === "number" ? formatNumber(x) : String(x))).join(", ")} ]`,
       );
       return `[\n${rows.join(",\n")}\n]`;
     }
     // 1D Vector or list of objects
     const elements = val.map((x) => {
-      if (typeof x === "number") return Number(x.toFixed(4)).toString();
+      if (typeof x === "number") return formatNumber(x);
       if (typeof x === "object" && x !== null) {
         return `{ ${Object.entries(x)
           .map(
             ([k, v]) =>
-              `${k}: ${typeof v === "number" ? Number(v.toFixed(3)).toString() : v}`,
+              `${k}: ${typeof v === "number" ? formatNumber(v) : v}`,
           )
           .join(", ")} }`;
       }

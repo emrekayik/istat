@@ -1,7 +1,17 @@
 import { describe, expect, it } from "bun:test";
-import { evaluate, createEnvironment } from "../src/core/parser";
+import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("preserves tiny range values and displays small nonzero numbers", () => {
+    const range = evaluate("0:1e-11:3e-11").lastValue;
+    expect(range).toHaveLength(4);
+    expect(range[1]).toBe(1e-11);
+    expect(range[3]).toBe(3e-11);
+    expect(evaluate("0:0.1:0.3").lastValue).toEqual([0, 0.1, 0.2, 0.3]);
+    expect(Number(formatValue(1e-7))).toBe(1e-7);
+    expect(formatValue([1e-5])).toContain("0.00001");
+    expect(formatValue([[1e-8]])).toContain("1e-8");
+  });
   it("applies unary math to every matrix element", () => {
     expect(evaluate("sqrt([1 4; 9 16])").lastValue).toEqual([[1, 2], [3, 4]]);
     expect(evaluate("-[1 2; 3 4]").lastValue).toEqual([[-1, -2], [-3, -4]]);
