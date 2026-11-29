@@ -202,6 +202,13 @@ export class Environment {
     this.registerFunction("column", (rows, key) =>
       istat.column(rows, key as string | number),
     );
+    this.registerFunction("filterRows", (rows, predicate) => {
+      if (typeof predicate !== "function") throw new TypeError("filterRows: predicate must be a function");
+      return istat.filterRows(rows, (row) => isTruthy(this.call(() => predicate(row))));
+    });
+    this.registerFunction("groupBy", (rows, key) =>
+      istat.groupBy(rows, typeof key === "function" ? (row) => this.call(() => key(row)) : key),
+    );
     this.registerFunction("now", () => istat.now());
     this.registerFunction("tic", () => istat.tic());
     this.registerFunction("toc", (startTime) => istat.toc(Number(startTime)));

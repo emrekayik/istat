@@ -216,3 +216,20 @@ separate REPL sessions keep independent streams. Use `runif`, `runifArray`,
 `createRandom(seed)` returns an independent stream with the same methods;
 `setSeed` also controls the library's default stream. Samples are limited to one
 million elements. This generator is intended for simulation, not cryptography.
+
+## Filtering and grouping tables
+
+`filterRows(rows, predicate)` selects records for which a user-defined function
+returns true. `groupBy(rows, "field")` returns groups keyed by field value;
+`groupBy(rows, functionName)` computes the key with a function. Neither changes
+the input. Group keys are strings, numbers, booleans or null, converted to strings.
+
+```istat
+rows = readData("examples/records.json");
+selected = filterRows(rows, passing);
+function keep = passing(row)
+  keep = row.score >= 18;
+end
+```
+
+TypeScript exports `filterRows` and `groupBy` with generic record types.

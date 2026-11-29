@@ -1,4 +1,6 @@
 const builtinFunctions = [
+  ["filterRows", "filterRows(rows, predicate)", "Table operations"],
+  ["groupBy", "groupBy(rows, key)", "Table operations"],
   ["setSeed", "setSeed(seed)", "Random sampling"],
   ...["isnan", "isna", "dropna", "nancount", "nanmean", "nanmedian", "nansum", "nanmin", "nanmax", "nanvariance", "nanvar", "nanstdev", "nanstd"]
     .map((name) => [name, `${name}(data)`, "Missing data"]),
