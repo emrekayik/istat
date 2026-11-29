@@ -2,6 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("accepts identifiers beginning with boolean names", () => {
+    expect(evaluate("trueValue = 3; trueValue").lastValue).toBe(3);
+    expect(evaluate("falsehood = 2; falsehood").lastValue).toBe(2);
+    expect(evaluate("trueValue = 3; trueValue + 2").lastValue).toBe(5);
+  });
   it("rejects mismatched scatter coordinates rather than inventing points", () => {
     expect(() => evaluate("scatter([1 2 3], [10])")).toThrow("equal lengths");
     expect(() => evaluate("scatter([1], [10 20])")).toThrow("equal lengths");

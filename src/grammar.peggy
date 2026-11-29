@@ -354,8 +354,8 @@ StringLiteral "string"
     }
 
 BooleanLiteral "boolean"
-  = "true" { return { type: "BooleanLiteral", value: true }; }
-  / "false" { return { type: "BooleanLiteral", value: false }; }
+  = "true" ![a-zA-Z0-9_] { return { type: "BooleanLiteral", value: true }; }
+  / "false" ![a-zA-Z0-9_] { return { type: "BooleanLiteral", value: false }; }
 
 Identifier
   = name:IdentifierName {
