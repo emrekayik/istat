@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070a13">
+    <title>iStat — statistics for the terminal and the web</title>
+    <meta name="description" content="iStat is a Bun-native statistical environment: a small language, a TypeScript statistics library, SVG charts, and a live browser playground.">
+    <meta property="og:title" content="iStat — statistics for the terminal and the web">
+    <meta property="og:description" content="A Bun-native statistical language, TypeScript library, and live browser playground.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://emrekayik.github.io/istat/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./assets/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground" data-i18n="a11y.skip">Skip to the playground</a>
+
+    <header class="site-header" id="top">
+      <div class="shell header-inner">
+        <a class="brand" href="#top" aria-label="iStat home">
+          <span class="brand-mark" aria-hidden="true">i</span>
+          <span class="brand-name">iStat</span>
+          <span class="brand-version">v0.1.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#playground" data-i18n="nav.playground">Playground</a>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#docs" data-i18n="nav.docs">Docs</a>
+          <a href="#install" data-i18n="nav.install">Install</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="language-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="en" class="active">EN</button>
+            <button type="button" data-lang="tr">TR</button>
+          </div>
+          <a class="icon-link" href="https://github.com/emrekayik/istat" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.71.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.95c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.89 0 1.36-.01 2.46-.01 2.79 0 .27.18.59.69.49A10.05 10.05 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="hero.eyebrow">Bun-native statistical computing</p>
+            <h1>
+              <span data-i18n="hero.title">Statistics that feel at home</span>
+              <span class="gradient-text" data-i18n="hero.titleAccent">in your terminal.</span>
+            </h1>
+            <p class="hero-lead" data-i18n="hero.lead">
+              iStat pairs a small, expressive language with a typed statistics library and a live browser studio.
+              Import data, compute, and chart — without leaving your workflow.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#playground" data-i18n="hero.ctaPlay">Open the playground</a>
+              <a class="button ghost" href="#install" data-i18n="hero.ctaInstall">Install iStat</a>
+            </div>
+            <div class="hero-meta">
+              <span><strong>180+</strong> <span data-i18n="hero.metaFunctions">built-in functions</span></span>
+              <span><strong>3</strong> <span data-i18n="hero.metaFormats">data formats</span></span>
+              <span><strong>SVG</strong> <span data-i18n="hero.metaCharts">charts</span></span>
+            </div>
+          </div>
+
+          <div class="hero-demo" aria-label="Example iStat session">
+            <div class="terminal">
+              <div class="terminal-bar">
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="terminal-title">istat — bun</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-line">
+                  <span class="prompt">$</span>
+                  <span>bun run istat eval -i <span class="string">'x = 1:5; mean(x)'</span></span>
+                </div>
+                <div class="terminal-out">3</div>
+                <div class="terminal-line">
+                  <span class="prompt">$</span>
+                  <span>bun run istat eval -i <span class="string">'plotLine(1:5, [2, 5, 3, 8, 6])'</span></span>
+                </div>
+                <svg class="hero-chart" viewBox="0 0 420 160" role="img" aria-label="Line chart with five points">
+                  <defs>
+                    <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8f7cf7" stop-opacity=".35"/>
+                      <stop offset="100%" stop-color="#8f7cf7" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="chart-line" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#a78bfa"/>
+                      <stop offset="100%" stop-color="#5eead4"/>
+                    </linearGradient>
+                  </defs>
+                  <g class="chart-grid">
+                    <line x1="34" y1="24" x2="34" y2="132"/>
+                    <line x1="34" y1="132" x2="396" y2="132"/>
+                    <line x1="34" y1="96" x2="396" y2="96"/>
+                    <line x1="34" y1="60" x2="396" y2="60"/>
+                    <line x1="34" y1="24" x2="396" y2="24"/>
+                  </g>
+                  <path class="chart-area" d="M34 110 L124 74 L214 92 L304 38 L394 66 L394 132 L34 132 Z"/>
+                  <path class="chart-path" d="M34 110 L124 74 L214 92 L304 38 L394 66"/>
+                  <g class="chart-points">
+                    <circle cx="34" cy="110" r="4"/>
+                    <circle cx="124" cy="74" r="4"/>
+                    <circle cx="214" cy="92" r="4"/>
+                    <circle cx="304" cy="38" r="4"/>
+                    <circle cx="394" cy="66" r="4"/>
+                  </g>
+                </svg>
+                <div class="terminal-note" data-i18n="hero.terminalNote">Charts are returned as SVG — ready to save or embed.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Project highlights">
+        <div class="shell stats-grid">
+          <div><strong>180+</strong><span data-i18n="stats.functions">built-in functions</span></div>
+          <div><strong>CSV · XLSX · JSON</strong><span data-i18n="stats.formats">data in, data out</span></div>
+          <div><strong>4</strong><span data-i18n="stats.charts">chart types, pure SVG</span></div>
+          <div><strong>Bun</strong><span data-i18n="stats.runtime">runtime and package scripts</span></div>
+        </div>
+      </section>
+
+      <section class="section playground-section" id="playground">
+        <div class="shell">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="playground.eyebrow">Live playground</p>
+              <h2 data-i18n="playground.title">Run iStat in your browser</h2>
+              <p data-i18n="playground.lead">The same interpreter as the CLI, compiled to the web. No server, no sign-up — your code stays in this tab.</p>
+            </div>
+            <div class="live-hint"><span class="pulse" aria-hidden="true"></span><span data-i18n="playground.hint">Runs locally in this tab</span></div>
+          </div>
+
+          <div class="studio">
+            <section class="coding-panel" aria-label="iStat editor">
+              <div class="studio-toolbar">
+                <label class="select-wrap">
+                  <span class="sr-only" data-i18n="studio.examples">Example</span>
+                  <select id="example-select"></select>
+                </label>
+                <div class="studio-actions">
+                  <button id="reset-button" class="text-button" type="button" data-i18n="studio.reset">Reset</button>
+                  <button id="run-button" class="run-button" type="button">
+                    <span class="run-icon" aria-hidden="true">▶</span>
+                    <span data-i18n="studio.run">Run</span>
+                    <kbd>⌘ ↵</kbd>
+                  </button>
+                </div>
+              </div>
+
+              <div class="editor-wrap">
+                <div id="editor" aria-label="iStat code editor"></div>
+              </div>
+
+              <div class="editor-statusbar">
+                <span id="editor-status" class="status-pill" data-kind="ready" data-i18n="status.ready">Ready</span>
+                <span class="statusbar-note" data-i18n="studio.shortcut">⌘ ↵ / Ctrl ↵ to run</span>
+              </div>
+
+              <section class="console-section" aria-label="Output">
+                <div class="console-heading">
+                  <div>
+                    <span class="eyebrow" data-i18n="studio.consoleEyebrow">REPL console</span>
+                    <h3 data-i18n="studio.consoleTitle">Output</h3>
+                  </div>
+                  <div class="console-actions">
+                    <button id="chart-toggle" class="text-button" type="button" hidden data-i18n="studio.showChart">Chart</button>
+                    <button id="clear-output" class="text-button" type="button" data-i18n="studio.clear">Clear</button>
+                  </div>
+                </div>
+                <pre id="output" class="output" aria-live="polite"></pre>
+                <div id="chart-panel" class="chart-panel" hidden>
+                  <div class="chart-heading">
+                    <span id="chart-title" class="chart-title">Chart</span>
+                    <button id="chart-download" class="text-button" type="button" data-i18n="studio.downloadSvg">Download SVG</button>
+                  </div>
+                  <div id="chart-svg" class="chart-svg"></div>
+                </div>
+                <form id="repl-form" class="repl-form">
+                  <label for="repl-input" class="repl-prompt">iStat ❯</label>
+                  <input id="repl-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="studio.placeholder" aria-label="iStat REPL command">
+                  <button type="submit" class="repl-submit" data-i18n="studio.send">Run</button>
+                </form>
+              </section>
+            </section>
+
+            <aside class="docs-panel" id="docs" aria-label="Documentation">
+              <div class="docs-toolbar">
+                <div>
+                  <span class="eyebrow" data-i18n="docs.eyebrow">Reference</span>
+                  <h3 data-i18n="docs.title">Documentation</h3>
+                </div>
+                <select id="docs-select" aria-label="Documentation section"></select>
+              </div>
+              <nav id="docs-toc" class="docs-toc" aria-label="Documentation headings"></nav>
+              <article id="docs-content" class="docs-content" data-i18n="docs.loading">Loading documentation…</article>
+              <div class="docs-note">
+                <span class="eyebrow" data-i18n="docs.bundledEyebrow">Bundled files</span>
+                <p data-i18n="docs.bundled">The playground includes examples/measurements.csv, examples/records.json, and examples/measurements.xlsx. File writes download to your computer.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section features-section" id="features">
+        <div class="shell">
+          <div class="section-heading centered">
+            <p class="eyebrow" data-i18n="features.eyebrow">Why iStat</p>
+            <h2 data-i18n="features.title">Small language. Serious statistics.</h2>
+            <p data-i18n="features.lead">Everything you need for exploratory analysis, from a quick mean to a regression model and a chart you can drop into a report.</p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">∑</span>
+              <h3 data-i18n="feature.language.title">A language built for data</h3>
+              <p data-i18n="feature.language.body">Vectors, matrices, ranges, loops, functions, and missing values — with MATLAB-like syntax that stays out of the way.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">μ</span>
+              <h3 data-i18n="feature.stats.title">Statistics included</h3>
+              <p data-i18n="feature.stats.body">Descriptive statistics, correlation, regression, probability distributions, and the building blocks for deeper analysis.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">◒</span>
+              <h3 data-i18n="feature.charts.title">Charts as SVG</h3>
+              <p data-i18n="feature.charts.body">Histograms, line charts, bar charts, and scatter plots return plain SVG — ready to save, embed, or download.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">⇄</span>
+              <h3 data-i18n="feature.data.title">Bring your data</h3>
+              <p data-i18n="feature.data.body">Read and write CSV, XLSX, and JSON. Handle missing cells explicitly with the nan* function family.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">❯</span>
+              <h3 data-i18n="feature.terminal.title">Terminal-native</h3>
+              <p data-i18n="feature.terminal.body">A TUI REPL with a variables sidebar, session transcript, and fullscreen chart history. Stay in the flow.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">{ }</span>
+              <h3 data-i18n="feature.typed.title">Typed from the inside</h3>
+              <p data-i18n="feature.typed.body">The same statistical core is a TypeScript library. Import it, compose it, and ship it in your own projects.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section install-section" id="install">
+        <div class="shell install-grid">
+          <div class="install-copy">
+            <p class="eyebrow" data-i18n="install.eyebrow">Get started</p>
+            <h2 data-i18n="install.title">From zero to a histogram in one command.</h2>
+            <p data-i18n="install.lead">Clone the repository, install the Bun dependencies, and start the REPL. Prefer a packaged build? Grab the latest CLI archive from GitHub Releases.</p>
+            <div class="install-links">
+              <a class="button ghost small" href="https://github.com/emrekayik/istat" target="_blank" rel="noopener noreferrer" data-i18n="install.github">View on GitHub</a>
+              <a class="button ghost small" href="https://github.com/emrekayik/istat/releases" target="_blank" rel="noopener noreferrer" data-i18n="install.releases">Download a release</a>
+            </div>
+          </div>
+
+          <div class="install-cards">
+            <div class="install-card">
+              <div class="install-card-head">
+                <span data-i18n="install.source">From source</span>
+                <button class="copy-button" type="button" data-copy="git clone https://github.com/emrekayik/istat.git&#10;cd istat&#10;bun install&#10;bun run istat" data-i18n="install.copy">Copy</button>
+              </div>
+              <pre><code>git clone https://github.com/emrekayik/istat.git
+cd istat
+bun install
+bun run istat</code></pre>
+            </div>
+            <div class="install-card">
+              <div class="install-card-head">
+                <span data-i18n="install.studio">Local Studio</span>
+                <button class="copy-button" type="button" data-copy="bun run istat editor" data-i18n="install.copy">Copy</button>
+              </div>
+              <pre><code>bun run istat editor</code></pre>
+              <p class="install-note" data-i18n="install.studioNote">Opens the local editor at 127.0.0.1:4173. Use --port 0 to pick a free port.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark small" aria-hidden="true">i</span>
+          <span>iStat</span>
+        </div>
+        <p data-i18n="footer.tagline">A Bun-based statistical environment with its own language and a typed TypeScript library.</p>
+        <div class="footer-links">
+          <a href="#playground" data-i18n="nav.playground">Playground</a>
+          <a href="#docs" data-i18n="nav.docs">Docs</a>
+          <a href="https://github.com/emrekayik/istat" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

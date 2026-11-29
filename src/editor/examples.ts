@@ -2,6 +2,8 @@ export interface EditorExample {
   id: string;
   title: string;
   category: string;
+  titleTr?: string;
+  categoryTr?: string;
   code: string;
 }
 
@@ -9,7 +11,9 @@ export const editorExamples: EditorExample[] = [
   {
     id: "statistics",
     title: "Descriptive statistics",
+    titleTr: "Tanımlayıcı istatistikler",
     category: "Statistics",
+    categoryTr: "İstatistik",
     code: `data = [2, 4, 4, 4, 5, 5, 7, 9];
 
 average = mean(data);
@@ -31,7 +35,9 @@ sameBins = hist(data, 4);`,
   {
     id: "matrices",
     title: "Matrices and linear algebra",
+    titleTr: "Matrisler ve lineer cebir",
     category: "Matrices",
+    categoryTr: "Matrisler",
     code: `A = [4 1; 2 3];
 B = [1 2; 3 4];
 
@@ -50,7 +56,9 @@ square = A ^ 2;`,
   {
     id: "probability",
     title: "Probability distributions",
+    titleTr: "Olasılık dağılımları",
     category: "Probability",
+    categoryTr: "Olasılık",
     code: `normalDensity = normalPdf(0);
 normalProbability = normalCdf(1.96);
 binomialMass = binomialPmf(2, 5, 0.5);
@@ -63,7 +71,9 @@ uniformProbability = uniformCdf(0.25, 0, 2);`,
   {
     id: "models",
     title: "Correlation and regression",
+    titleTr: "Korelasyon ve regresyon",
     category: "Models",
+    categoryTr: "Modeller",
     code: `x = [1, 2, 3, 4, 5];
 y = [5, 7, 9, 11, 13];
 
@@ -81,7 +91,9 @@ polynomialAlias = polyreg(x, y, 1);`,
   {
     id: "import",
     title: "CSV, XLSX and JSON import",
+    titleTr: "CSV, XLSX ve JSON içe aktarma",
     category: "Data",
+    categoryTr: "Veri",
     code: `csvRows = readData("examples/measurements.csv");
 scores = column(csvRows, "score");
 csvWithoutHeaders = readCsv("examples/measurements.csv", false);
@@ -100,7 +112,9 @@ workbookAverage = mean(workbookScores);`,
   {
     id: "utilities",
     title: "Arrays, sorting and math",
+    titleTr: "Diziler, sıralama ve matematik",
     category: "Utilities",
+    categoryTr: "Yardımcılar",
     code: `values = [1.2, 2.5, 3.8, 4.1];
 
 total = sum(values);
@@ -134,7 +148,9 @@ ceiled = ceil(values);`,
   {
     id: "control-flow",
     title: "Functions, loops and conditions",
+    titleTr: "Fonksiyonlar, döngüler ve koşullar",
     category: "Language",
+    categoryTr: "Dil",
     code: `data = 1:10;
 runningTotal = 0;
 for value = data
@@ -156,7 +172,9 @@ end`,
   {
     id: "timing",
     title: "Timing and benchmarking",
+    titleTr: "Zamanlama ve kıyaslama",
     category: "Performance",
+    categoryTr: "Performans",
     code: `started = tic();
 elapsedSeconds = toc(started);
 highResolutionTime = now();
@@ -169,7 +187,9 @@ end`,
   {
     id: "charts",
     title: "Charts and output",
+    titleTr: "Grafikler ve çıktı",
     category: "Charts",
+    categoryTr: "Grafikler",
     code: `observed = [1, 2, 2, 3, 3, 3, 4, 5];
 histogramSvg = plotHist(observed, 4, "Sample distribution");
 scatterSvg = scatter([1, 2, 3], [2, 4, 5], "Sample observations");

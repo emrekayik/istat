@@ -1,3 +1,4 @@
+import "./node-runtime";
 import * as peggy from "peggy";
 import { readFileSync } from "fs";
 import type { Program } from "./ast";

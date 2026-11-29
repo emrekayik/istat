@@ -59,7 +59,7 @@ export class EditorRuntime {
       }
       const built = join(import.meta.dir, "worker.js");
       const worker = new Worker(existsSync(built) ? built : new URL("./worker.ts", import.meta.url).href, { type: "module" });
-      worker.unref();
+      (worker as Worker & { unref?: () => void }).unref?.();
       session = { worker, touched: this.now(), busy: false };
       this.sessions.set(key, session);
     }

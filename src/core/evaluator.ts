@@ -1,5 +1,5 @@
-import * as fs from "fs";
 import * as istat from "../istat";
+import { writeTextFile } from "./runtime";
 import type { ChartInfo } from "./charts";
 import type {
   Program,
@@ -547,7 +547,7 @@ export class Environment {
     this.registerFunction("plotBar", barChart);
 
     this.registerFunction("saveSvg", (filepath: string, svgContent: string) => {
-      fs.writeFileSync(String(filepath), String(svgContent), "utf-8");
+      writeTextFile(String(filepath), String(svgContent));
       return `Saved SVG to ${filepath}`;
     });
 
