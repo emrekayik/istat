@@ -1,4 +1,9 @@
 const builtinFunctions = [
+  ["studentTCdf", "studentTCdf(t, df)", "Inference"],
+  ["studentTQuantile", "studentTQuantile(p, df)", "Inference"],
+  ["meanConfidenceInterval", "meanConfidenceInterval(data, level)", "Inference"],
+  ["tTest", "tTest(data, nullMean, level)", "Inference"],
+  ["welchTTest", "welchTTest(x, y, level)", "Inference"],
   ["multireg", "multireg(x, y, intercept)", "Regression"],
   ["multipleRegression", "multipleRegression(x, y, intercept)", "Regression"],
   ["filterRows", "filterRows(rows, predicate)", "Table operations"],

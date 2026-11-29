@@ -279,6 +279,12 @@ export class Environment {
     );
 
     // --- istat Correlation ---
+    this.registerFunction("studentTCdf", (t, df) => istat.studentTCdf(Number(t), Number(df)));
+    this.registerFunction("studentTQuantile", (p, df) => istat.studentTQuantile(Number(p), Number(df)));
+    this.registerFunction("meanConfidenceInterval", (data, level = 0.95) => istat.meanConfidenceInterval(toArray(data), Number(level)));
+    this.registerFunction("tTest", (data, nullMean = 0, level = 0.95) => istat.tTest(toArray(data), Number(nullMean), Number(level)));
+    this.registerFunction("welchTTest", (x, y, level = 0.95) => istat.welchTTest(toArray(x), toArray(y), Number(level)));
+
     this.registerFunction("covariance", (x, y, sample = true) =>
       istat.covariance(toArray(x), toArray(y), Boolean(sample)),
     );

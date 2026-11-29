@@ -27,6 +27,7 @@ export * from "./probability";
 export * from "./io";
 export * from "./time";
 export * from "./table";
+export * from "./inference";
 
 // 3. Types
 export type * from "./internal/types";

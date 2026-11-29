@@ -246,3 +246,28 @@ The solver uses scaled Householder QR and rejects rank-deficient predictors.
 model = multireg([0 0; 1 0; 0 1; 1 1], [1 3 4 6]);
 model.predict([3 4]) % 19
 ```
+
+## Hypothesis tests and confidence intervals
+
+`tTest(data, nullMean, level)` performs a two-sided one-sample Student t test;
+`nullMean` defaults to zero. `welchTTest(x, y, level)` tests equality of two
+independent means without assuming equal variances. Both return `statistic`,
+`degreesOfFreedom`, `pValue`, `estimate`, `nullValue` and `confidenceInterval`.
+The interval concerns the population mean (one sample) or difference in means
+(Welch). `meanConfidenceInterval(data, level)` returns `{lower, upper, level}`.
+The confidence level defaults to `0.95` and must lie strictly between zero and one.
+
+```istat
+sample = [1 2 3 4 5];
+testResult = tTest(sample, 0);
+interval = meanConfidenceInterval(sample, 0.95);
+```
+
+Samples require at least two finite observations; clean missing values explicitly.
+Tests reject zero standard error. These methods assume independent observations;
+small-sample t inference assumes approximately normal populations. Use
+`studentTCdf(t, df)` and `studentTQuantile(p, df)` for Student t probabilities.
+
+Formulas and critical-value reference:
+[NIST confidence limits for the mean](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm),
+[NIST Student t table](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm).
