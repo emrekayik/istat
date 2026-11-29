@@ -217,13 +217,13 @@ Additive
 
 // Percent is reserved for comments, so modulo is provided through mod/rem functions.
 Multiplicative
-  = head:Power tail:(_ op:(".*" / "./" / "*" / "/") _ right:Power)* {
+  = head:Unary tail:(_ op:(".*" / "./" / "*" / "/") _ right:Unary)* {
       return buildBinary(head, tail);
     }
 
 Power
-  = head:Unary tail:(_ op:(".^" / "^") _ right:Unary)* {
-      return buildBinary(head, tail);
+  = left:Postfix tail:(_ operator:(".^" / "^") _ right:Unary { return { operator, right }; })? {
+      return tail ? { type: "BinaryExpression", operator: tail.operator, left, right: tail.right } : left;
     }
 
 Unary
@@ -234,7 +234,7 @@ Unary
         argument: arg
       };
     }
-  / Postfix
+  / Power
 
 Postfix
   = primary:Primary modifiers:PostfixModifier* {

@@ -27,6 +27,10 @@ Supported operators include:
 
 Use parentheses to group expressions. Built-in math functions accept scalar values; the unary math functions also operate element-wise on arrays.
 
+Powers associate to the right: `2^3^2` is `2^(3^2)` (`512`). Exponentiation
+precedes a unary sign: `-2^2` is `-(2^2)` (`-4`); use `(-2)^2` for `4`.
+Negative exponents such as `2^-2` are accepted.
+
 ## Ranges and indexing
 
 Ranges are inclusive when the step reaches the endpoint:

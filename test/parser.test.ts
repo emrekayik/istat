@@ -2,6 +2,13 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("uses right-associative powers with exponentiation before unary signs", () => {
+    expect(evaluate("2^3^2").lastValue).toBe(512);
+    expect(evaluate("-2^2").lastValue).toBe(-4);
+    expect(evaluate("(-2)^2").lastValue).toBe(4);
+    expect(evaluate("2^-2").lastValue).toBe(0.25);
+    expect(evaluate("[2 3].^2").lastValue).toEqual([4, 9]);
+  });
   it("accepts identifiers beginning with boolean names", () => {
     expect(evaluate("trueValue = 3; trueValue").lastValue).toBe(3);
     expect(evaluate("falsehood = 2; falsehood").lastValue).toBe(2);
