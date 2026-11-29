@@ -32,6 +32,50 @@ sessionStorage.setItem("istat-repl-session", replSessionId);
 const replHistory = [];
 let replHistoryIndex = 0;
 let selectedExample = null;
+let savedDraft = null;
+let filename = "analysis.istat";
+try { savedDraft = localStorage.getItem("istat-studio-draft"); } catch {}
+if (savedDraft !== null) editor.setValue(savedDraft, -1);
+
+document.querySelector("#open-button").addEventListener("click", () => document.querySelector("#open-file").click());
+document.querySelector("#open-file").addEventListener("change", async (event) => {
+  const input = document.querySelector("#open-file");
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const code = await file.text();
+    if (new Blob([code]).size > 100_000) throw new Error("Dosya 100 KB sınırını aşıyor.");
+    filename = file.name;
+    editor.setValue(code, -1);
+    setStatus("Dosya açıldı");
+  } catch (error) { setStatus(error.message, "error"); }
+  input.value = "";
+});
+document.querySelector("#save-button").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([editor.getValue()], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+  setStatus("Dosya kaydedildi", "success");
+});
+
+function isChartOutput(text) {
+  return /^(?:[^\n]* =\n)?<svg\b/.test(text.trim());
+}
+
+function renderCharts(charts = [], replace = false) {
+  const gallery = document.querySelector("#chart-gallery");
+  if (replace) gallery.replaceChildren();
+  for (const svg of charts) {
+    const image = document.createElement("img");
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    image.alt = "iStat grafik önizlemesi";
+    gallery.append(image);
+    if (gallery.children.length > 20) gallery.children[0].remove();
+  }
+}
 
 function setStatus(message, kind = "ready") {
   status.textContent = message;
@@ -68,7 +112,7 @@ async function loadExamples() {
     }
   });
   exampleSelect.value = examples[0]?.id ?? "";
-  exampleSelect.dispatchEvent(new Event("change"));
+  if (savedDraft === null && !editor.getValue()) exampleSelect.dispatchEvent(new Event("change"));
 }
 
 async function loadDocument(id) {
@@ -114,15 +158,17 @@ async function runCode() {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error ?? "Kod çalıştırılamadı.");
-    const sections = [...result.outputs];
-    if (result.variables.length) {
+    renderCharts(result.charts, true);
+    const sections = result.outputs.filter((text) => !isChartOutput(text));
+    const variables = result.variables.filter(({ formatted }) => !isChartOutput(formatted));
+    if (variables.length) {
       sections.push(
-        `Değişkenler:\n${result.variables
+        `Değişkenler:\n${variables
           .map(({ name, formatted }) => `${name} =\n${formatted}`)
           .join("\n\n")}`
       );
     }
-    if (!sections.length && result.result) sections.push(`ans =\n${result.result}`);
+    if (!sections.length && result.result && !isChartOutput(result.result)) sections.push(`ans =\n${result.result}`);
     appendConsoleOutput(`▶ Script\n${sections.join("\n\n") || "Kod hatasız çalıştı."}`);
     setStatus("Tamamlandı", "success");
   } catch (error) {
@@ -158,7 +204,8 @@ async function runReplCommand(event) {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error ?? "Komut çalıştırılamadı.");
-    appendConsoleOutput(result.outputs.join("\n") || "Komut tamamlandı.");
+    renderCharts(result.charts);
+    appendConsoleOutput(result.outputs.filter((text) => !isChartOutput(text)).join("\n") || "Komut tamamlandı.");
   } catch (error) {
     appendConsoleOutput(error.name === "AbortError" ? "Çalıştırma durduruldu. Oturum sıfırlandı." : `Error: ${error.message}`);
   } finally {
@@ -190,6 +237,7 @@ document.querySelector("#reset-button").addEventListener("click", () => {
 });
 document.querySelector("#clear-output").addEventListener("click", () => {
   output.textContent = "Konsol temizlendi. Oturum değişkenleri korunuyor.";
+  document.querySelector("#chart-gallery").replaceChildren();
   setStatus("Hazır");
 });
 docsSelect.addEventListener("change", () => {
@@ -218,7 +266,11 @@ editor.commands.addCommand({
   bindKey: { mac: "Command-Enter", win: "Ctrl-Enter" },
   exec: runCode,
 });
-editor.session.on("change", () => setStatus("Düzenlendi"));
+editor.session.on("change", () => {
+  try { localStorage.setItem("istat-studio-draft", editor.getValue()); }
+  catch { setStatus("Taslak kaydedilemedi", "error"); return; }
+  setStatus("Taslak kaydedildi");
+});
 
 Promise.all([
   loadExamples(),

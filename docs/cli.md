@@ -150,3 +150,8 @@ are retained, and sessions idle for 30 minutes expire. Interpreter execution als
 shares a one-million-step budget across loops and function calls, limits recursion
 to 128 calls, and limits materialized ranges to one million elements. Large lazy
 `for` ranges remain supported when stopped early with `break`.
+
+Studio's **Aç** and **Kaydet** buttons import and download script files. Edits
+are saved locally in the browser and restored on reload; selecting an example
+explicitly replaces the editor content. Charts appear as image previews beneath
+the console, with up to 20 previews retained.

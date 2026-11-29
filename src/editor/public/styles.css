@@ -175,3 +175,6 @@ kbd { margin-left: 9px; color: #d9d2ff; font-size: 10px; font-weight: 500; }
   .docs-heading select { max-width: 145px; }
   .editor-footer { gap: 9px; padding: 0 9px; }
 }
+/* Chart images cannot execute script embedded in SVG output. */
+.chart-gallery { display: grid; gap: 12px; padding: 0 16px 16px; }
+.chart-gallery img { display: block; width: 100%; height: auto; border-radius: 8px; background: white; }
