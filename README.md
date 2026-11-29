@@ -101,6 +101,11 @@ The site is written to `dist/site/` and deployed to GitHub Pages by
 Actions tab). Asset paths are relative, so the build also works from a project
 subpath such as `/istat/`.
 
+Before the first deployment, open the repository's **Settings → Pages** and set
+**Build and deployment → Source** to **GitHub Actions**. The workflow's default
+token can deploy an existing Pages site; it cannot enable Pages for the first
+time. No personal access token is needed after this one-time setup.
+
 ## Development
 
 ```sh
