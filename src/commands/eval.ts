@@ -65,6 +65,7 @@ export default defineCommand({
             {
               input: flags.input,
               result: result.lastValue,
+              outputs: result.outputs.map((output) => output.formatted),
               ...(svgPath ? { svg: svgPath } : {}),
               variables: Object.fromEntries(env.getVariables()),
             },

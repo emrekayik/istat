@@ -29,6 +29,7 @@ export class Environment {
   private variables = new Map<string, any>();
   private functions = new Map<string, (...args: any[]) => any>();
   private charts = new Map<string, ChartInfo>();
+  private outputSink?: ExecutionResult["outputs"];
 
   constructor(private readonly parent?: Environment) {
     if (!parent) {
@@ -38,6 +39,19 @@ export class Environment {
 
   createChild(): Environment {
     return new Environment(this);
+  }
+
+  captureOutput<T>(outputs: ExecutionResult["outputs"], run: () => T): T {
+    if (this.parent) return this.parent.captureOutput(outputs, run);
+    // Nested user functions share the caller's display stream.
+    if (this.outputSink) return run();
+    this.outputSink = outputs;
+    try { return run(); } finally { this.outputSink = undefined; }
+  }
+
+  private display(message: string): void {
+    if (this.parent) return this.parent.display(message);
+    this.outputSink?.push({ value: message, formatted: message });
   }
 
   /** Stores structured chart data alongside the SVG string produced by a plot function. */
@@ -511,7 +525,7 @@ export class Environment {
 
     this.registerFunction("disp", (...args: any[]) => {
       const msg = args.map((a) => formatValue(a)).join(" ");
-      console.log(msg);
+      this.display(msg);
       return msg;
     });
   }
@@ -767,8 +781,10 @@ export function evaluate(
     }
   }
 
-  executeStatementList(program.body);
-  return { lastValue, outputs };
+  return env.captureOutput(outputs, () => {
+    executeStatementList(program.body);
+    return { lastValue, outputs };
+  });
 }
 
 function evalExpr(node: Expression, env: Environment): any {

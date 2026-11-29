@@ -36,6 +36,16 @@ async function runCli(args: string[], stdin?: string) {
 }
 
 describe("iStat CLI", () => {
+  test("captures disp output without corrupting JSON stdout", async () => {
+    const { stdout, stderr, exitCode } = await runCli([
+      "eval", "-i", "disp(42); 7", "--json",
+    ]);
+    expect(exitCode).toBe(0);
+    expect(stderr).toBe("");
+    const result = JSON.parse(stdout);
+    expect(result.result).toBe(7);
+    expect(result.outputs).toContain("42");
+  });
   test("evaluates code and prints the result", async () => {
     const { stdout, stderr, exitCode } = await runCli([
       "eval",
