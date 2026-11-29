@@ -2,6 +2,14 @@ import { describe, expect, it } from "bun:test";
 import { evaluate, createEnvironment, formatValue } from "../src/core/parser";
 
 describe("iStat Language - Parser & Evaluator", () => {
+  it("does not turn imported missing values into zero", () => {
+    const env = createEnvironment();
+    env.set("values", [2, null, 4]);
+    expect(evaluate("mean(values)", env).lastValue).toBeNaN();
+    expect(evaluate("sum(values)", env).lastValue).toBeNaN();
+    expect(evaluate("nanmean(values)", env).lastValue).toBe(3);
+    expect(evaluate("nansum(values)", env).lastValue).toBe(6);
+  });
   it("preserves tiny range values and displays small nonzero numbers", () => {
     const range = evaluate("0:1e-11:3e-11").lastValue;
     expect(range).toHaveLength(4);

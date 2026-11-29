@@ -565,7 +565,7 @@ function* iterateRange(
 
 function toArray(data: any): number[] {
   if (Array.isArray(data)) {
-    return data.map((v) => Number(v));
+    return data.map((v) => v === null || v === undefined ? NaN : Number(v));
   }
   if (typeof data === "number") {
     return [data];

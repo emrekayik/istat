@@ -144,6 +144,10 @@ Use `writeCsv(path, data, header)`, `writeXlsx(path, data, sheet, header)`, or `
 
 ## Missing data
 
+Standard numeric built-ins convert imported `null` and `undefined` cells to
+`nan`, never to zero. Use `nan*` functions to exclude missing observations, or
+`fillna` to choose an explicit replacement before computing statistics.
+
 `isnan(value)` reports NaN values, while `isna(value)` also treats `null` and `undefined` as missing. Both work element-wise on vectors and matrices. `dropna(data)` removes missing entries (or rows containing missing entries in a matrix), and `fillna(data, value)` replaces them.
 
 The `nan*` functions ignore missing values: `nancount`, `nanmean`, `nanmedian`, `nansum`, `nanmin`, `nanmax`, `nanvariance` / `nanvar`, `nanstdev` / `nanstd`, and `nanquantile`. `nanmean`, `nanmedian`, `nanvariance`, `nanstdev`, and `nanquantile` return `nan` when no valid values remain; `nansum` returns `0`; `nanmin` and `nanmax` throw an error.
