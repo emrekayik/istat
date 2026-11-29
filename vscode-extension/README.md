@@ -23,3 +23,9 @@ code --install-extension istat-language-support-0.1.0.vsix
 
 The extension recognizes `.istat` files and highlights iStat keywords,
 operators, numbers, strings, comments and built-in function calls.
+
+The extension reports syntax errors as you type and supports **Go to Definition**
+for variables and functions declared in the current file. Diagnostics parse code
+without executing it. After changing `src/grammar.peggy`, run
+`bun run build:extension` from the repository root and commit the generated
+`parser.cjs`; tests check that it matches the interpreter grammar.

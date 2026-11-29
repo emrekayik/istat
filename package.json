@@ -11,9 +11,12 @@
     "typecheck": "bun check",
     "dev": "bunli dev",
     "build": "bunli build && bun run scripts/copy-runtime-assets.ts",
+    "build:site": "bun run scripts/build-site.ts",
+    "preview:site": "bun run scripts/serve-site.ts",
     "build:library": "bun build src/istat/index.ts --outdir dist/istat --target=node --external xlsx && tsc --ignoreConfig src/istat/index.ts --declaration --emitDeclarationOnly --outDir dist/istat/types --target ESNext --module ESNext --moduleResolution bundler --strict --skipLibCheck --types bun",
     "test": "bun test",
     "test:package": "bun run scripts/verify-cli-package.ts",
+    "build:extension": "bun run scripts/build-extension.ts",
     "istat": "bun run src/index.ts"
   },
   "devDependencies": {

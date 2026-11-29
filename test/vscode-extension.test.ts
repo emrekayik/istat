@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 
 const require = createRequire(import.meta.url);
 const extension = require("../vscode-extension/extension.cjs") as {
@@ -16,6 +17,8 @@ const extension = require("../vscode-extension/extension.cjs") as {
     ) => { label: string; insertText?: { value: string } }[];
   };
   findUserSymbols: (text: string) => string[];
+  getSyntaxDiagnostics: (text: string) => { message: string; line: number; column: number }[];
+  findDefinition: (text: string, name: string) => { line: number; column: number } | undefined;
 };
 
 describe("VS Code iStat extension", () => {
@@ -73,6 +76,11 @@ describe("VS Code iStat extension", () => {
     );
     const labels = suggestions.map((item) => item.label);
     expect(labels).toContain("mean");
+    expect(labels).toContain("nanmean");
+    expect(labels).toContain("writeData");
+    expect(labels).toContain("plotLine");
+    const builtins = [...readFileSync("src/core/evaluator.ts", "utf8").matchAll(/this\.registerFunction\(\s*"([^"]+)"/g)];
+    for (const match of builtins) expect(labels).toContain(match[1]!);
     expect(labels).toContain("values");
     expect(labels).toContain("center");
     expect(labels).toContain("data");
@@ -80,5 +88,14 @@ describe("VS Code iStat extension", () => {
       "mean($0)"
     );
     expect(extension.findUserSymbols("x = 1 % y = 2").includes("y")).toBe(false);
+  });
+
+  it("reports syntax locations and finds symbol declarations", () => {
+    const hash = createHash("sha256").update(readFileSync("src/grammar.peggy")).digest("hex");
+    expect(readFileSync("vscode-extension/parser.cjs", "utf8")).toContain(`grammar-sha256: ${hash}`);
+    expect(extension.getSyntaxDiagnostics("x = 1;\nif x >\nend")[0]?.line).toBe(1);
+    expect(extension.getSyntaxDiagnostics("x = 1;\nx + 2")).toEqual([]);
+    expect(extension.findDefinition("% x = 9\nx = 2;\nx + 3", "x")).toEqual({ line: 1, column: 0 });
+    expect(extension.findDefinition("function y = center(x)\n y=x;\nend", "center")).toEqual({ line: 0, column: 13 });
   });
 });

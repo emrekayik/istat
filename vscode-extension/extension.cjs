@@ -1,4 +1,19 @@
 const builtinFunctions = [
+  ...["isnan", "isna", "dropna", "nancount", "nanmean", "nanmedian", "nansum", "nanmin", "nanmax", "nanvariance", "nanvar", "nanstdev", "nanstd"]
+    .map((name) => [name, `${name}(data)`, "Missing data"]),
+  ["fillna", "fillna(data, value)", "Missing data"],
+  ["nanquantile", "nanquantile(data, p, method)", "Missing data"],
+  ["writeData", "writeData(path, data, header)", "Data export"],
+  ["writeCsv", "writeCsv(path, data, header)", "Data export"],
+  ["writeJson", "writeJson(path, data)", "Data export"],
+  ["writeXlsx", "writeXlsx(path, data, sheet, header)", "Data export"],
+  ["plotLine", "plotLine(x, y, title)", "Charts and output"],
+  ["bar", "bar(labels, values, title)", "Charts and output"],
+  ["plotBar", "plotBar(labels, values, title)", "Charts and output"],
+  ["runif", "runif(min, max)", "Random sampling"],
+  ["runifArray", "runifArray(n, min, max)", "Random sampling"],
+  ["rnormSingle", "rnormSingle(mean, std)", "Random sampling"],
+  ["rnorm", "rnorm(n, mean, std)", "Random sampling"],
   ["mean", "mean(data)", "Descriptive statistics"],
   ["median", "median(data)", "Descriptive statistics"],
   ["variance", "variance(data, sample)", "Descriptive statistics"],
@@ -129,6 +144,47 @@ function activate(context) {
   );
 
   context.subscriptions.push(provider);
+  const diagnostics = vscode.languages.createDiagnosticCollection("istat");
+  const update = (document) => {
+    if (document.languageId !== "istat") return;
+    diagnostics.set(document.uri, getSyntaxDiagnostics(document.getText()).map((issue) =>
+      new vscode.Diagnostic(new vscode.Range(issue.line, issue.column, issue.line, issue.column + 1), issue.message, vscode.DiagnosticSeverity.Error)));
+  };
+  context.subscriptions.push(diagnostics,
+    vscode.workspace.onDidOpenTextDocument(update),
+    vscode.workspace.onDidChangeTextDocument((event) => update(event.document)),
+    vscode.workspace.onDidCloseTextDocument((document) => diagnostics.delete(document.uri)),
+    vscode.languages.registerDefinitionProvider({ language: "istat" }, {
+      provideDefinition(document, position) {
+        const range = document.getWordRangeAtPosition(position);
+        if (!range) return;
+        const found = findDefinition(document.getText(), document.getText(range));
+        if (found) return new vscode.Location(document.uri, new vscode.Position(found.line, found.column));
+      },
+    }));
+  vscode.workspace.textDocuments.forEach(update);
+}
+
+function getSyntaxDiagnostics(text) {
+  try { require("./parser.cjs").parse(text); return []; }
+  catch (error) {
+    if (!error.location) throw error;
+    return [{ message: error.message, line: error.location.start.line - 1, column: error.location.start.column - 1 }];
+  }
+}
+
+function findDefinition(text, name) {
+  // String/comment removal preserves columns and line positions.
+  const source = text.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|%[^\r\n]*|\/\/[^\r\n]*|#[^\r\n]*/g,
+    (match) => match.replace(/[^\r\n]/g, " "));
+  for (const [line, content] of source.split(/\r?\n/).entries()) {
+    const fn = content.match(/^\s*function\s+\w+\s*=\s*([A-Za-z_]\w*)/);
+    if (fn?.[1] === name) return { line, column: content.indexOf(name, content.indexOf("=")) };
+    const pattern = /(?:^|[;,])\s*([A-Za-z_]\w*)\s*=(?!=)/g;
+    for (const match of content.matchAll(pattern)) {
+      if (match[1] === name) return { line, column: match.index + match[0].indexOf(name) };
+    }
+  }
 }
 
 function createCompletionProvider(vscode) {
@@ -195,5 +251,7 @@ module.exports = {
   activate,
   createCompletionProvider,
   deactivate,
-  findUserSymbols
+  findUserSymbols,
+  getSyntaxDiagnostics,
+  findDefinition,
 };
