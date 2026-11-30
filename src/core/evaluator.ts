@@ -279,6 +279,8 @@ export class Environment {
     );
 
     // --- istat Correlation ---
+    this.registerFunction("anovaOneWay", (groups) => istat.anovaOneWay(groups));
+    this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("studentTCdf", (t, df) => istat.studentTCdf(Number(t), Number(df)));
     this.registerFunction("studentTQuantile", (p, df) => istat.studentTQuantile(Number(p), Number(df)));
     this.registerFunction("meanConfidenceInterval", (data, level = 0.95) => istat.meanConfidenceInterval(toArray(data), Number(level)));

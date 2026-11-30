@@ -1,4 +1,6 @@
 const builtinFunctions = [
+  ["anova", "anova(groups)", "Inference"],
+  ["anovaOneWay", "anovaOneWay(groups)", "Inference"],
   ["studentTCdf", "studentTCdf(t, df)", "Inference"],
   ["studentTQuantile", "studentTQuantile(p, df)", "Inference"],
   ["meanConfidenceInterval", "meanConfidenceInterval(data, level)", "Inference"],
