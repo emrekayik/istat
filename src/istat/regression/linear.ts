@@ -1,5 +1,5 @@
 import { mean } from "../descriptive/mean";
-import { assertEqualLengths, assertMinLength } from "../internal/validate";
+import { assertEqualLengths, assertMinLength, assertFiniteData } from "../internal/validate";
 import type { Data, LinearRegressionResult } from "../internal/types";
 
 /**
@@ -25,6 +25,8 @@ import type { Data, LinearRegressionResult } from "../internal/types";
  */
 export function linearRegression(x: Data, y: Data): LinearRegressionResult {
   assertEqualLengths(x, y, "linearRegression");
+  assertFiniteData(x, "linearRegression");
+  assertFiniteData(y, "linearRegression");
   assertMinLength(x, 2, "linearRegression");
 
   const mx = mean(x);

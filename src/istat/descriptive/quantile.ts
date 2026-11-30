@@ -44,6 +44,7 @@ export function quantile(
   options: QuantileOptions = {}
 ): number {
   assertNonEmpty(data, "quantile");
+  if (data.some((value) => value == null || Number.isNaN(value))) return NaN;
   assertInRange(p, 0, 1, "p", "quantile");
 
   const { method = "linear" } = options;

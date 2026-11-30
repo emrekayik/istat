@@ -202,3 +202,17 @@ aralığında değer döndüren `random: () => number` kullanılabilir; `random`
 dile aittir; TypeScript tarafında `anovaOneWay` ve SVG fonksiyonlarını kullanın.
 İmzalar, sonuç alanları, varsayımlar ve sınırlar için
 [dil referansına](language.md#ek-çıkarım-yöntemleri-ve-tanılama) bakın.
+
+## Eksik gözlemlerle hesaplama politikası
+
+`mean`, `median` ve `quantile`, NaN/null/undefined gözlem içerdiğinde `nan`
+döndürür; eksik gözlemleri atlamak için `nanmean`, `nanmedian`, `nanquantile`
+kullanın. Bu kural doğrudan TypeScript çağrıları için de geçerlidir.
+`linearRegression` ve `polynomialRegression`, çıkarım yöntemleri ve çoklu
+regresyon gibi, tüm gözlemlerin sonlu sayı olmasını gerektirir.
+`dropna`, `fillna` ve `nan*` yardımcıları sonsuz değerleri eksik saymaz.
+
+Eşleşmiş x/y verilerini ayrı ayrı `dropna` ile temizlemeyin: gözlem eşleşmeleri
+kayabilir. Önce x/y sütunlarını aynı matriste birleştirin, `dropna` ile eksik
+hücre içeren satırları kaldırın ve temiz sütunları modele verin. Aynı kural
+çoklu regresyonda açıklayıcılar ve yanıt değişkeni için geçerlidir.

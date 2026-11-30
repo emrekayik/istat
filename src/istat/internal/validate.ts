@@ -43,3 +43,12 @@ export function assertFinite(val: number, name: string, fn: string): void {
     );
   }
 }
+
+/** Require finite numeric observations; no implicit deletion or coercion. */
+export function assertFiniteData(data: Data, fn: string): void {
+  for (const value of data) {
+    if (!Number.isFinite(value)) {
+      throw new TypeError(`${fn}: observations must be finite numbers; clean missing data with dropna or fillna first`);
+    }
+  }
+}

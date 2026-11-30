@@ -22,6 +22,7 @@ import type { Data } from "../internal/types";
  */
 export function median(data: Data): number {
   assertNonEmpty(data, "median");
+  if (data.some((value) => value == null || Number.isNaN(value))) return NaN;
   const copy = [...data];
   const n = copy.length;
   const mid = Math.floor(n / 2);

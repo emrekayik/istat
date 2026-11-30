@@ -262,3 +262,17 @@ The `anova` alias and `plotResiduals`/`plotQQ` names belong to the language;
 use `anovaOneWay` and the SVG functions in TypeScript.
 See [language reference](language.md#additional-inference-and-diagnostics) for
 signatures, result fields, assumptions and numerical limits.
+
+## Policy for missing observations
+
+`mean`, `median` and `quantile` return NaN when an observation is NaN, null or
+undefined, including direct TypeScript calls. Use `nanmean`, `nanmedian` or
+`nanquantile` to omit missing observations explicitly. `linearRegression` and
+`polynomialRegression` require finite numeric observations, as do inference
+methods and multiple regression. `dropna`, `fillna` and `nan*` helpers do not
+treat infinity as missing.
+
+Do not apply `dropna` separately to paired x/y vectors: that can shift observation
+pairs. Combine the columns into a single matrix, remove rows containing missing
+cells with `dropna`, then extract the cleaned columns for fitting. The same rule
+applies to predictors and responses in multiple regression.

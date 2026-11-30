@@ -303,3 +303,17 @@ Mann–Whitney tests distributions; interpreting it as a location comparison req
 Bootstrap assumes independent observations and requires at least two finite values, 2–100,000 resamples and at most 10 million total draws. The statistic must return a finite scalar. These intervals do not implement BCa correction. Diagnostic standardized residuals and Cook distances are NaN for zero residual variance or leverage of one. Q–Q plots are exploratory, without a normality-test p-value.
 
 References: [SciPy ANOVA](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html), [chi-square](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html), [Mann–Whitney](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html), [bootstrap](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html), [NIST regression diagnostics](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm).
+
+## Policy for missing observations
+
+`mean`, `median` and `quantile` return NaN when an observation is NaN, null or
+undefined, including direct TypeScript calls. Use `nanmean`, `nanmedian` or
+`nanquantile` to omit missing observations explicitly. `linearRegression` and
+`polynomialRegression` require finite numeric observations, as do inference
+methods and multiple regression. `dropna`, `fillna` and `nan*` helpers do not
+treat infinity as missing.
+
+Do not apply `dropna` separately to paired x/y vectors: that can shift observation
+pairs. Combine the columns into a single matrix, remove rows containing missing
+cells with `dropna`, then extract the cleaned columns for fitting. The same rule
+applies to predictors and responses in multiple regression.

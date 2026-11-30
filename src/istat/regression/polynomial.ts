@@ -1,4 +1,4 @@
-import { assertEqualLengths, assertMinLength } from "../internal/validate";
+import { assertEqualLengths, assertMinLength, assertFiniteData } from "../internal/validate";
 import type { Data, PolynomialRegressionResult } from "../internal/types";
 
 /**
@@ -29,6 +29,8 @@ export function polynomialRegression(
   degree = 2
 ): PolynomialRegressionResult {
   assertEqualLengths(x, y, "polynomialRegression");
+  assertFiniteData(x, "polynomialRegression");
+  assertFiniteData(y, "polynomialRegression");
   assertMinLength(x, degree + 1, "polynomialRegression");
 
   const m = degree + 1;

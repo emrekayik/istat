@@ -16,6 +16,7 @@ import type { Data } from "../internal/types";
  */
 export function mean(data: Data): number {
   assertNonEmpty(data, "mean");
+  if (data.some((value) => value == null || Number.isNaN(value))) return NaN;
   let s = 0;
   for (const x of data) {
     s += x;

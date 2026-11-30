@@ -253,3 +253,17 @@ plotQQ(diagnostics.residuals);
 - `plotResiduals(x, y, title?)` ve `plotQQ(data, title?)`: Tahmine karşı artık ve normal Q–Q grafikleri; grafik geçmişinde saklanır. Q–Q grafiği keşif amaçlıdır, normallik testi p-değeri üretmez.
 
 Kaynaklar: [SciPy ANOVA](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html), [ki-kare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html), [Mann–Whitney](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html), [bootstrap](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html), [NIST regresyon tanılama](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm).
+
+## Eksik gözlemlerle hesaplama politikası
+
+`mean`, `median` ve `quantile`, NaN/null/undefined gözlem içerdiğinde `nan`
+döndürür; eksik gözlemleri atlamak için `nanmean`, `nanmedian`, `nanquantile`
+kullanın. Bu kural doğrudan TypeScript çağrıları için de geçerlidir.
+`linearRegression` ve `polynomialRegression`, çıkarım yöntemleri ve çoklu
+regresyon gibi, tüm gözlemlerin sonlu sayı olmasını gerektirir.
+`dropna`, `fillna` ve `nan*` yardımcıları sonsuz değerleri eksik saymaz.
+
+Eşleşmiş x/y verilerini ayrı ayrı `dropna` ile temizlemeyin: gözlem eşleşmeleri
+kayabilir. Önce x/y sütunlarını aynı matriste birleştirin, `dropna` ile eksik
+hücre içeren satırları kaldırın ve temiz sütunları modele verin. Aynı kural
+çoklu regresyonda açıklayıcılar ve yanıt değişkeni için geçerlidir.
