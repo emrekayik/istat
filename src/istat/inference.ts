@@ -6,6 +6,7 @@ import { regularizedBeta as beta } from "./internal/beta";
 export * from "./inference/anova";
 export * from "./inference/chi-square";
 export * from "./inference/mann-whitney";
+export * from "./inference/bootstrap";
 
 export interface ConfidenceInterval { lower: number; upper: number; level: number }
 export interface TTestResult {

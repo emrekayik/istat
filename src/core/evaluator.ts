@@ -281,6 +281,13 @@ export class Environment {
     // --- istat Correlation ---
     this.registerFunction("anovaOneWay", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
+    this.registerFunction("bootstrapCI", (data, statistic = istat.mean, resamples = 2000, level = 0.95, seed?, method = "percentile") => {
+      if (typeof statistic !== "function") throw new TypeError("bootstrapCI: statistic must be a function");
+      return istat.bootstrapCI(toArray(data), (sample) => this.call(() => statistic(sample)), {
+        resamples: Number(resamples), level: Number(level), method,
+        ...(seed === undefined ? { random: () => random.runif() } : { seed: Number(seed) }),
+      });
+    });
     this.registerFunction("mannWhitneyU", (x, y, method = "auto", continuity = true) => istat.mannWhitneyU(toArray(x), toArray(y), method, Boolean(continuity)));
     this.registerFunction("chiSquareTest", (observed, expected?) => istat.chiSquareTest(toArray(observed), expected === undefined ? undefined : toArray(expected)));
     this.registerFunction("chiSquareIndependence", (table, correction = false) => istat.chiSquareIndependence(table, Boolean(correction)));

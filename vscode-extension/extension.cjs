@@ -1,4 +1,5 @@
 const builtinFunctions = [
+  ["bootstrapCI", "bootstrapCI(data, statistic, resamples, level, seed, method)", "Inference"],
   ["mannWhitneyU", "mannWhitneyU(x, y, method, continuity)", "Inference"],
   ["chiSquareTest", "chiSquareTest(observed, expected)", "Inference"],
   ["chiSquareIndependence", "chiSquareIndependence(table, correction)", "Inference"],
