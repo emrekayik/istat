@@ -1,4 +1,8 @@
 const builtinFunctions = [
+  ["normalQuantile", "normalQuantile(p, mean, sd)", "Probability"],
+  ["regressionDiagnostics", "regressionDiagnostics(x, y)", "Regression"],
+  ["plotResiduals", "plotResiduals(x, y, title)", "Charts and output"],
+  ["plotQQ", "plotQQ(data, title)", "Charts and output"],
   ["bootstrapCI", "bootstrapCI(data, statistic, resamples, level, seed, method)", "Inference"],
   ["mannWhitneyU", "mannWhitneyU(x, y, method, continuity)", "Inference"],
   ["chiSquareTest", "chiSquareTest(observed, expected)", "Inference"],

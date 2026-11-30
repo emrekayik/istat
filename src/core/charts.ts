@@ -1,4 +1,9 @@
-export interface HistogramChartInfo {
+interface ChartLabels {
+  readonly xLabel?: string;
+  readonly yLabel?: string;
+}
+
+export interface HistogramChartInfo extends ChartLabels {
   readonly kind: "histogram";
   readonly title?: string;
   readonly bins: readonly {
@@ -9,21 +14,21 @@ export interface HistogramChartInfo {
   readonly svg: string;
 }
 
-export interface ScatterChartInfo {
+export interface ScatterChartInfo extends ChartLabels {
   readonly kind: "scatter";
   readonly title?: string;
   readonly points: readonly (readonly [number, number])[];
   readonly svg: string;
 }
 
-export interface LineChartInfo {
+export interface LineChartInfo extends ChartLabels {
   readonly kind: "line";
   readonly title?: string;
   readonly points: readonly (readonly [number, number])[];
   readonly svg: string;
 }
 
-export interface BarChartInfo {
+export interface BarChartInfo extends ChartLabels {
   readonly kind: "bar";
   readonly title?: string;
   readonly labels: readonly string[];

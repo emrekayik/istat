@@ -24,7 +24,7 @@ export class ChartHistory {
 }
 
 export function renderChart(chart: ChartInfo, options: SvgChartOptions = {}): string {
-  const style = { title: chart.title, ...options };
+  const style = { title: chart.title, xLabel: chart.xLabel, yLabel: chart.yLabel, ...options };
   switch (chart.kind) {
     case "line": return lineToSvg(chart.points, style);
     case "scatter": return scatterToSvg(chart.points, style);

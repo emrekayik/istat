@@ -281,6 +281,21 @@ export class Environment {
     // --- istat Correlation ---
     this.registerFunction("anovaOneWay", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
+    this.registerFunction("regressionDiagnostics", (x, y) => istat.regressionDiagnostics(toArray(x), toArray(y)));
+    this.registerFunction("normalQuantile", (p, mean = 0, sd = 1) => istat.normalQuantile(Number(p), Number(mean), Number(sd)));
+    this.registerFunction("plotResiduals", (x, y, title = "Residuals vs fitted") => {
+      const diagnostics = istat.regressionDiagnostics(toArray(x), toArray(y));
+      const points: [number, number][] = diagnostics.fitted.map((value, i) => [value, diagnostics.residuals[i]!]);
+      const svg = istat.scatterToSvg(points, { title, xLabel: "Fitted value", yLabel: "Residual" });
+      this.registerChart({ kind: "scatter", points, title, xLabel: "Fitted value", yLabel: "Residual", svg });
+      return svg;
+    });
+    this.registerFunction("plotQQ", (data, title = "Normal Q-Q plot") => {
+      const points = istat.normalQQPoints(toArray(data));
+      const svg = istat.scatterToSvg(points, { title, xLabel: "Theoretical normal quantile", yLabel: "Sample quantile" });
+      this.registerChart({ kind: "scatter", points, title, xLabel: "Theoretical normal quantile", yLabel: "Sample quantile", svg });
+      return svg;
+    });
     this.registerFunction("bootstrapCI", (data, statistic = istat.mean, resamples = 2000, level = 0.95, seed?, method = "percentile") => {
       if (typeof statistic !== "function") throw new TypeError("bootstrapCI: statistic must be a function");
       return istat.bootstrapCI(toArray(data), (sample) => this.call(() => statistic(sample)), {
