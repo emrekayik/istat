@@ -20,3 +20,10 @@ test("ANOVA accepts unequal group sizes and validates observations", () => {
   expect(() => stats.anovaOneWay([[1, NaN], [3, 4]])).toThrow("finite");
   expect(() => stats.anovaOneWay([[1, 1], [2, 2]])).toThrow("variance");
 });
+
+test("ANOVA effect size avoids overflow when total sums of squares exceed numeric range", () => {
+  const result = stats.anovaOneWay([[-8e153, 8e153], [8e153, 8e153]]);
+  expect(Number.isFinite(result.sumSquaresBetween)).toBe(true);
+  expect(Number.isFinite(result.sumSquaresWithin)).toBe(true);
+  expect(result.etaSquared).toBeCloseTo(1 / 3, 12);
+});

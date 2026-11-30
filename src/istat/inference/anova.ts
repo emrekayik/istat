@@ -38,5 +38,5 @@ export function anovaOneWay(groups: readonly Data[]): AnovaResult {
   const statistic = (between / dfBetween) / (within / dfWithin);
   const pValue = regularizedBeta(dfWithin / (dfWithin + dfBetween * statistic), dfWithin / 2, dfBetween / 2);
   return { statistic, pValue, dfBetween, dfWithin, sumSquaresBetween: between,
-    sumSquaresWithin: within, etaSquared: between / (between + within), groupMeans, groupSizes };
+    sumSquaresWithin: within, etaSquared: between === 0 ? 0 : 1 / (1 + within / between), groupMeans, groupSizes };
 }
