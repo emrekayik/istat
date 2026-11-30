@@ -1,4 +1,6 @@
 const builtinFunctions = [
+  ["chiSquareTest", "chiSquareTest(observed, expected)", "Inference"],
+  ["chiSquareIndependence", "chiSquareIndependence(table, correction)", "Inference"],
   ["anova", "anova(groups)", "Inference"],
   ["anovaOneWay", "anovaOneWay(groups)", "Inference"],
   ["studentTCdf", "studentTCdf(t, df)", "Inference"],

@@ -4,6 +4,7 @@ import { variance } from "./descriptive/variance";
 import { logGamma } from "./probability/special";
 import { regularizedBeta as beta } from "./internal/beta";
 export * from "./inference/anova";
+export * from "./inference/chi-square";
 
 export interface ConfidenceInterval { lower: number; upper: number; level: number }
 export interface TTestResult {
