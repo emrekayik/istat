@@ -232,3 +232,11 @@ barToSvg(["A", "B", "C"], [4, 7, 2], { title: "Counts" });
 The entry point exports `descriptive`, `correlation`, `regression`, `streaming`, `sorting`, `internal`, `render`, `matrix`, `probability`, `io`, and `time` namespaces. It also re-exports public functions and types, including `Data`, `Bin`, `BenchmarkResult`, `DescriptiveSummary`, `LinearRegressionResult`, and `PolynomialRegressionResult`.
 
 Implementation modules are organized under `src/istat/`; their `index.ts` files define the corresponding namespace exports.
+
+SVG charts share validated dimensions, axis spacing, finite-value checks, grids,
+accessible titles and native value tooltips. `SvgChartOptions` also accepts
+`theme: "light" | "dark"`, `grid: boolean`, and `markers: boolean` for line charts.
+The default canvas is 720 × 440. Line markers are shown automatically for up to
+300 points; larger lines retain every data point in the polyline without adding
+thousands of circle elements. Long category labels are abbreviated with full
+labels in their tooltips. Exported SVGs include their background color.
