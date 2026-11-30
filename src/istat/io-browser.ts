@@ -38,6 +38,18 @@ export function getVirtualFileNames(): string[] {
   return [...virtualFiles.keys()].sort();
 }
 
+/** Adds a local file without discarding the bundled examples. */
+export function addVirtualFile(path: string, data: Uint8Array | string): void {
+  const name = normalizePath(path);
+  if (!name) throw new TypeError("File path cannot be empty");
+  virtualFiles.set(name, typeof data === "string" ? new TextEncoder().encode(data) : data);
+}
+
+/** Removes an imported file from the current browser session. */
+export function removeVirtualFile(path: string): void {
+  virtualFiles.delete(normalizePath(path));
+}
+
 /** Sets the function used by the writers to download a generated file. */
 export function setDownloadHandler(handler: DownloadHandler): void {
   downloadHandler = handler;

@@ -97,17 +97,32 @@ if (!result.success) {
 
 cpSync(join(root, "web/index.html"), join(output, "index.html"));
 const homeHtml = await Bun.file(join(root, "web/index.html")).text();
+const workspaceExplorer = await Bun.file(join(root, "web/workspace.html")).text();
 const playgroundHtml = await new HTMLRewriter()
   .on("html", { element(element) { element.setAttribute("data-site-root", "../"); } })
-  .on("body", { element(element) { element.setAttribute("data-page", "playground"); } })
+  .on("body", { element(element) {
+    element.setAttribute("data-page", "playground");
+    element.setAttribute("class", "workspace-docs-hidden");
+  } })
   .on("title", { element(element) { element.setInnerContent("iStat Playground — browser workspace"); } })
   .on('meta[property="og:title"]', { element(element) { element.setAttribute("content", "iStat Playground — browser workspace"); } })
   .on('meta[property="og:url"]', { element(element) {
     element.setAttribute("content", new URL("playground/", element.getAttribute("content")!).href);
   } })
-  .on(".hero, .stats-strip, .features-section, .install-section, [data-open-playground]", {
+  .on(".hero, .stats-strip, .features-section, .install-section, .site-footer, [data-open-playground]", {
     element(element) { element.remove(); },
   })
+  .on(".section-heading", { element(element) { element.remove(); } })
+  .on(".studio", { element(element) { element.prepend(workspaceExplorer, { html: true }); } })
+  .on(".coding-panel", { element(element) {
+    element.prepend('<div id="workspace-tabs" class="workspace-tabs" role="tablist" aria-label="Open scripts"></div>', { html: true });
+  } })
+  .on(".studio-actions", { element(element) {
+    element.prepend('<button id="workspace-save" class="text-button" type="button" data-i18n="workspace.save">Save code</button><button id="workspace-docs-toggle" class="text-button" type="button" aria-expanded="false" data-i18n="workspace.docs">Reference</button><button id="workspace-fullscreen" class="text-button" type="button" data-i18n="workspace.fullscreen">Full screen</button>', { html: true });
+  } })
+  .on(".docs-toolbar", { element(element) {
+    element.append('<button id="workspace-docs-close" class="workspace-icon" type="button" aria-label="Close reference">×</button>', { html: true });
+  } })
   .on(".section-heading h2", { element(element) {
     element.tagName = "h1";
     element.setAttribute("data-i18n", "workspace.title");

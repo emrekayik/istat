@@ -1,0 +1,22 @@
+<aside class="workspace-explorer" aria-label="Workspace files">
+  <div class="workspace-explorer-heading">
+    <h1 data-i18n="workspace.explorer">Explorer</h1>
+    <button id="workspace-new" type="button" class="workspace-icon" title="New script" data-i18n="workspace.new">+ New</button>
+  </div>
+  <div class="workspace-imports">
+    <button id="workspace-import-data" type="button" class="workspace-button" data-i18n="workspace.addData">+ Add data files</button>
+    <button id="workspace-import-code" type="button" class="workspace-button secondary" data-i18n="workspace.openCode">Open code…</button>
+    <input id="workspace-data-input" type="file" accept=".csv,.xlsx,.xls,.json" multiple hidden>
+    <input id="workspace-code-input" type="file" accept=".istat,.m,.txt" multiple hidden>
+  </div>
+  <p class="workspace-group" data-i18n="workspace.scripts">Scripts</p>
+  <div id="workspace-scripts" class="workspace-file-list"></div>
+  <p class="workspace-group" data-i18n="workspace.data">Data files</p>
+  <div id="workspace-files" class="workspace-file-list"></div>
+  <div id="workspace-preview" class="workspace-preview" aria-live="polite"></div>
+  <div class="workspace-explorer-footer">
+    <p data-i18n="workspace.dropHint">Drop CSV, Excel, JSON or code files anywhere in this workspace.</p>
+    <p data-i18n="workspace.localHint">Files stay in this tab. Code drafts are saved in this browser.</p>
+    <p id="workspace-message" role="status"></p>
+  </div>
+</aside>

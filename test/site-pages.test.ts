@@ -17,6 +17,8 @@ test("both site pages keep a working playground and resolve assets under a proje
   expect(standalone).toContain('id="docs-content"');
   expect(standalone).not.toContain('id="features"');
   expect(standalone).not.toContain('class="hero"');
+  expect(standalone).toContain('id="workspace-files"');
+  expect(standalone).not.toContain('class="site-footer"');
   const assets: string[] = [];
   await new HTMLRewriter().on("script[src], link[rel=stylesheet], link[rel=icon]", {
     element(element) { assets.push(element.getAttribute("src") ?? element.getAttribute("href")!); },
@@ -39,20 +41,32 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
     value = ""; textContent = ""; innerHTML = ""; disabled = false;
     dataset: Record<string, string> = {};
+    files: File[] = [];
+    children: Node[] = [];
     listeners = new Map<string, Function[]>();
     classList = { toggle() {}, add() {}, remove() {} };
     addEventListener(name: string, fn: Function) { this.listeners.set(name, [...(this.listeners.get(name) ?? []), fn]); }
-    fire(name: string, event: unknown = { preventDefault() {} }) { for (const fn of this.listeners.get(name) ?? []) fn(event); }
-    append() {} replaceChildren() {} setAttribute() {} focus() {} scrollIntoView() {}
+    async fire(name: string, event: unknown = { preventDefault() {} }) { await Promise.all((this.listeners.get(name) ?? []).map((fn) => fn(event))); }
+    append(...children: Node[]) { this.children.push(...children); }
+    replaceChildren(...children: Node[]) { this.children = children; }
+    setAttribute() {} focus() {} scrollIntoView() {} click() { void this.fire("click"); } remove() {}
     querySelectorAll() { return []; }
   }
   const nodes = new Map<string, Node>();
+  const selectors = new Map<string, Node>();
   const htmlNode = new Node(), body = new Node();
   await new HTMLRewriter().on("[id]", { element(element) { nodes.set(element.getAttribute("id")!, new Node()); } })
     .on("html", { element(element) { htmlNode.dataset.siteRoot = element.getAttribute("data-site-root") ?? "./"; } })
     .on("body", { element(element) { body.dataset.page = element.getAttribute("data-page") ?? ""; } })
     .transform(new Response(html)).text();
   let code = "";
+  const changes: Function[] = [];
+  const downloaded: Blob[] = [];
+  const stored = new Map<string, string>();
+  class BrowserURL extends URL {
+    static override createObjectURL(blob: Blob) { downloaded.push(blob); return "blob:test"; }
+    static override revokeObjectURL() {}
+  }
   const scripts: string[] = [];
   const failures: string[] = [];
   const localAsset = (url: string) => `dist/site/${new URL(url, pageUrl).pathname.slice("/istat/".length)}`;
@@ -60,7 +74,10 @@ async function checkBrowserApp(html: string, pageUrl: string) {
     document: {
       baseURI: pageUrl, documentElement: htmlNode, body,
       getElementById: (id: string) => nodes.get(id),
-      querySelector: () => new Node(), querySelectorAll: () => [],
+      querySelector: (selector: string) => {
+        if (!selectors.has(selector)) selectors.set(selector, new Node());
+        return selectors.get(selector);
+      }, querySelectorAll: () => [],
       createElement: () => new Node(),
       head: { append: (script: Node & { src: string }) => {
         scripts.push(script.src);
@@ -70,13 +87,14 @@ async function checkBrowserApp(html: string, pageUrl: string) {
     window: {
       location: new URL(pageUrl), addEventListener() {}, setTimeout, scrollY: 0,
       ace: { config: { set() {} }, edit: () => ({
-        getValue: () => code, setValue: (value: string) => { code = value; },
-        session: { on() {} }, commands: { addCommand() {} }, focus() {},
+        getValue: () => code, setValue: (value: string) => { code = value; changes.forEach((fn) => fn()); },
+        insert: (value: string) => { code += value; changes.forEach((fn) => fn()); }, resize() {},
+        session: { on: (_: string, fn: Function) => changes.push(fn) }, commands: { addCommand() {} }, focus() {},
       }) },
     },
-    navigator: { language: "en" }, localStorage: { getItem: () => null },
+    navigator: { language: "en" }, localStorage: { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) },
     console: { info() {}, warn: (error: unknown) => failures.push(String(error)), error: (error: unknown) => failures.push(String(error)) },
-    URL, Blob, TextEncoder, TextDecoder, atob, performance,
+    URL: BrowserURL, Blob, TextEncoder, TextDecoder, atob, performance,
     fetch: async (url: string | URL) => {
       const file = Bun.file(localAsset(String(url)));
       return new Response(await file.exists() ? await file.text() : "Not found", { status: await file.exists() ? 200 : 404 });
@@ -97,4 +115,41 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  if (body.dataset.page === "playground") {
+    nodes.get("workspace-data-input")!.files = [new File(["score\n10\n20\n"], "scores.csv")];
+    await nodes.get("workspace-data-input")!.fire("change");
+    code = 'rows = readData("scores.csv"); mean(column(rows, "score"))';
+    await nodes.get("run-button")!.fire("click");
+    await Bun.sleep(10);
+    expect(nodes.get("output")!.textContent).toContain("ans =\n15");
+    expect(nodes.get("workspace-preview")!.children.length).toBeGreaterThan(0);
+    nodes.get("workspace-data-input")!.files = [new File(["score\n50\n"], "scores.csv")];
+    await nodes.get("workspace-data-input")!.fire("change");
+    code = 'rows = readData("scores (2).csv"); mean(column(rows, "score"))';
+    await nodes.get("run-button")!.fire("click");
+    await Bun.sleep(10);
+    expect(nodes.get("output")!.textContent).toContain("ans =\n50");
+    const row = nodes.get("workspace-files")!.children.find((row) => row.children[0]?.textContent === "scores.csv")!;
+    await row.children[1]!.fire("click");
+    expect(code).toContain('rows = readData("scores.csv");');
+    await selectors.get(".studio")!.fire("drop", { preventDefault() {}, dataTransfer: { files: [
+      new File(['[{"value":99}]'], "records.json"),
+      new File([await Bun.file("examples/measurements.xlsx").arrayBuffer()], "sheet.xlsx"),
+    ] } });
+    code = 'rows = readData("sheet.xlsx"); mean(column(rows, "score"))';
+    await nodes.get("run-button")!.fire("click");
+    await Bun.sleep(10);
+    expect(nodes.get("output")!.textContent).toContain("ans =\n18.5");
+    code = 'rows = readData("records.json"); rows[1].value';
+    await nodes.get("run-button")!.fire("click");
+    await Bun.sleep(10);
+    expect(nodes.get("output")!.textContent).toContain("ans =\n99");
+    nodes.get("workspace-code-input")!.files = [new File(["mean([2 4 6])"], "report.istat")];
+    await nodes.get("workspace-code-input")!.fire("change");
+    expect(code).toBe("mean([2 4 6])");
+    await nodes.get("workspace-save")!.fire("click");
+    expect(await downloaded.at(-1)!.text()).toBe("mean([2 4 6])");
+    expect(nodes.get("workspace-tabs")!.children.length).toBe(2);
+    expect(stored.has("istat-workspace-v1")).toBe(true);
+  }
 }

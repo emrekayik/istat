@@ -8,6 +8,7 @@ import {
 } from "../src/istat/io-browser";
 import { createEnvironment, evaluate, formatValue } from "./interpreter";
 import { translate, type Language } from "./i18n";
+import { setupWorkspace } from "./workspace";
 
 interface DocEntry {
   id: string;
@@ -20,6 +21,8 @@ interface EditorAdapter {
   setValue(value: string): void;
   onChange(listener: () => void): void;
   focus(): void;
+  insertText(text: string): void;
+  resize(): void;
 }
 
 type Environment = ReturnType<typeof createEnvironment>;
@@ -59,6 +62,7 @@ let replEnvironment = createEnvironment();
 const replHistory: string[] = [];
 let replHistoryIndex = 0;
 const loadedScripts = new Map<string, Promise<void>>();
+let refreshWorkspace: (() => void) | undefined;
 
 configureRuntime({
   writeFile: (path, content) =>
@@ -168,6 +172,7 @@ function setLanguage(next: Language): void {
   if (docs.length) renderDoc();
   setStatus(statusKey, statusKind);
   updateChartToggleLabel();
+  refreshWorkspace?.();
   if (activeChart) {
     chartTitle.textContent = activeChart.title || t("chart.title");
   }
@@ -443,6 +448,8 @@ async function createEditor(): Promise<EditorAdapter> {
       setValue: (value) => instance.setValue(value, -1),
       onChange: (listener) => instance.session.on("change", listener),
       focus: () => instance.focus(),
+      insertText: (text) => instance.insert(text),
+      resize: () => instance.resize(),
     };
   } catch (error) {
     console.warn(error);
@@ -461,6 +468,11 @@ async function createEditor(): Promise<EditorAdapter> {
       },
       onChange: (listener) => textarea.addEventListener("input", listener),
       focus: () => textarea.focus(),
+      insertText: (text) => {
+        textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, "end");
+        textarea.dispatchEvent(new Event("input"));
+      },
+      resize: () => {},
     };
   }
 }
@@ -721,6 +733,10 @@ async function init(): Promise<void> {
   if (examples[0]) loadExample(examples[0].id);
   selectDoc(currentDocId);
   updateChartToggleLabel();
+
+  if (document.body.dataset.page === "playground") {
+    refreshWorkspace = setupWorkspace(editor, t, downloadFile);
+  }
 
   const fileNames = getVirtualFileNames();
   if (fileNames.length === 0) {

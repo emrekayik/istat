@@ -106,6 +106,15 @@ workspace is also available at `playground/` (for example,
 `https://emrekayik.com/istat/playground/`), linked from the navigation and the
 homepage example area. Both pages share the interpreter, examples, and docs.
 
+The dedicated playground fills the browser tab with an editor workspace. Its
+Explorer accepts CSV, XLSX/XLS, JSON and `.istat`/`.m`/`.txt` files via file pickers
+or drag and drop (up to 25 MB per file). Data files can be previewed and inserted
+into code as `readData("filename.csv")`; code files open in independent tabs.
+Use **Save code** or **Ctrl/Cmd+S** to download the active script. Code drafts
+restore on reload; imported data stays in the current tab and must be added again
+after reloading. **Reference** toggles the docs pane and **Full screen** uses the
+browser's full-screen mode when available.
+
 Before the first deployment, open the repository's **Settings → Pages** and set
 **Build and deployment → Source** to **GitHub Actions**. The workflow's default
 token can deploy an existing Pages site; it cannot enable Pages for the first
