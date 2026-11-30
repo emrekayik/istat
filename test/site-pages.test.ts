@@ -121,6 +121,20 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  code = "x+2";
+  await nodes.get("run-button")!.fire("click");
+  await Bun.sleep(10);
+  expect(nodes.get("output")!.textContent).toContain("ans =\n11");
+  code = 'observed = [1, 2, 2, 3, 3, 3, 4, 5];';
+  await nodes.get("run-button")!.fire("click");
+  await Bun.sleep(10);
+  const beforeConsole = nodes.get("output")!.textContent.length;
+  nodes.get("repl-input")!.value = '\nhistogramSvg = plotHist(observed, 4, "Sample distribution");';
+  await nodes.get("repl-form")!.fire("submit");
+  expect(nodes.get("output")!.textContent.slice(beforeConsole)).not.toContain("Undefined variable");
+  expect(nodes.get("chart-title")!.textContent).toBe("Sample distribution");
+  // Isolate the following chart-history checks from this regression chart.
+  await nodes.get("chart-clear")!.fire("click");
   code = 'first = plotLine([1 2], [3 4], "Trend"); bar(["A" "B"], [5 6], "Counts");';
   await nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);

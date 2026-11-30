@@ -280,7 +280,9 @@ function runScript(): void {
 
   window.setTimeout(() => {
     try {
-      const environment = createEnvironment();
+      // The editor and console are two entry points into the same workspace.
+      const environment = replEnvironment;
+      const previousCharts = new Set(environment.getCharts());
       const result = evaluate(code, environment);
       const sections: string[] = [];
 
@@ -308,7 +310,7 @@ function runScript(): void {
           sections.join("\n\n") || t("output.noOutput")
         }`
       );
-      chartViewer.add(environment.getCharts());
+      chartViewer.add(environment.getCharts().filter((chart) => !previousCharts.has(chart)));
       setStatus("status.done", "success");
     } catch (error) {
       appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);

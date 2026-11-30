@@ -115,6 +115,11 @@ restore on reload; imported data stays in the current tab and must be added agai
 after reloading. **Reference** toggles the docs pane and **Full screen** uses the
 browser's full-screen mode when available.
 
+On the website, the editor and REPL share one live environment: variables and
+functions defined by **Run** are available in the console, and console variables
+can be used by the editor. Use `clear` to clear variables. Reloading the page
+starts a new runtime; restored code drafts must be run again to define variables.
+
 Before the first deployment, open the repository's **Settings → Pages** and set
 **Build and deployment → Source** to **GitHub Actions**. The workflow's default
 token can deploy an existing Pages site; it cannot enable Pages for the first
