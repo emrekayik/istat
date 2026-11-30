@@ -229,3 +229,27 @@ TypeScript, genel kayıt türleriyle `filterRows` ve `groupBy` dışa aktarır.
 model = multireg([0 0; 1 0; 0 1; 1 1], [1 3 4 6]);
 model.predict([3 4]) % 19
 ```
+
+## Ek çıkarım yöntemleri ve tanılama
+
+```istat
+anovaResult = anova([1 2 3; 4 5 6; 7 8 9]);
+fit = chiSquareTest([12 18 30], [20 20 20]);
+association = chiSquareIndependence([10 20 30; 20 20 20]);
+ranks = mannWhitneyU([1 2 3], [4 5 6]);
+interval = bootstrapCI([1 2 4 8], median, 2000, 0.95, 42);
+diagnostics = regressionDiagnostics([1 2 3 4], [1 3 2 5]);
+plotResiduals([1 2 3 4], [1 3 2 5]);
+plotQQ(diagnostics.residuals);
+```
+
+- `anovaOneWay(groups)` ve `anova(groups)`: Satırları grup kabul eden klasik tek yönlü ANOVA; F istatistiği, p-değeri, grup içi/gruplar arası serbestlik dereceleri ve kareler toplamları, grup ortalamaları/büyüklükleri ile eta-kare etki büyüklüğünü döndürür. Bağımsız gözlem, normal hata ve eşit grup varyansı varsayar. Farklı grup büyüklükleri desteklenir; boş gruplar ve sıfır grup içi varyans reddedilir.
+- `chiSquareTest(observed, expected?)`: Pearson uygunluk testi. Beklenen değerler olasılık değil **frekans** olmalıdır; toplamları gözlenen toplamla eşleşmelidir. Varsayılan eşit frekanstır. Serbestlik derecesi k−1'dir; veriden tahmin edilen parametreler için düzeltme yapılmaz.
+- `chiSquareIndependence(table, correction=false)`: Kontenjans tablosunda bağımsızlık testi. İsteğe bağlı Yates düzeltmesi yalnız 2×2 tablolar içindir. `cramersV`, düzeltilmemiş Pearson istatistiğinden hesaplanır. Ki-kare girdileri negatif olmayan tam sayı frekanslarıdır; tablo kenar toplamları ve beklenen frekanslar pozitif olmalıdır. Sonuçtaki `minExpected` ve `smallExpectedCount`, 5'in altındaki beklenen frekansları gösterir; seyrek tablolarda asimptotik p-değeri güvenilir olmayabilir.
+- `mannWhitneyU(x, y, method="auto", continuity=true)`: İki yönlü bağımsız örneklem sıra testi. İlk örneklem için U, `u2`, p-değeri ve sıra çift serili korelasyonu verir; pozitif `rankBiserial`, x'in daha büyük olma eğilimini gösterir. Dağılımları karşılaştırır; konum farkı yorumu benzer dağılım şekilleri gerektirir. Eşit değer yoksa, küçük örneklem en fazla 8 ve toplam en fazla 60 ise exact hesaplama seçilir; aksi halde eşit değerlere göre düzeltilmiş normal yaklaşım kullanılır. Zorlanan exact yöntemi bu sınırların dışını reddeder.
+- `bootstrapCI(data, statistic=mean, resamples=2000, level=0.95, seed?, method="percentile")`: Percentile veya `"basic"` güven aralığı; tahmin, sınırlar, standart hata ve yanlılık döndürür. Medyan veya sonlu skaler üreten kullanıcı fonksiyonu kabul eder. Seed tekrarlanabilirlik sağlar; verilmezse ortamın `setSeed` akışı kullanılır. En az iki sonlu gözlem, 2–100.000 tekrar ve en fazla 10 milyon çekiliş gerekir. Bağımsız gözlemler varsayılır; BCa düzeltmesi uygulanmaz.
+- `regressionDiagnostics(x, y)`: Sabit terimli basit doğrusal regresyon; tahminler, artıklar, standartlaştırılmış artıklar, leverage, Cook uzaklığı, artık serbestlik derecesi/standart hatası ve RMSE verir. Sıfır artık varyansında veya leverage=1 olduğunda standartlaştırılmış artık ve Cook uzaklığı NaN'dır.
+- `normalQuantile(p, mean=0, sd=1)`: Normal dağılımın ters birikimli fonksiyonu; p=0/1 için negatif/pozitif sonsuz döndürür.
+- `plotResiduals(x, y, title?)` ve `plotQQ(data, title?)`: Tahmine karşı artık ve normal Q–Q grafikleri; grafik geçmişinde saklanır. Q–Q grafiği keşif amaçlıdır, normallik testi p-değeri üretmez.
+
+Kaynaklar: [SciPy ANOVA](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html), [ki-kare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html), [Mann–Whitney](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html), [bootstrap](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html), [NIST regresyon tanılama](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm).

@@ -271,3 +271,35 @@ small-sample t inference assumes approximately normal populations. Use
 Formulas and critical-value reference:
 [NIST confidence limits for the mean](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm),
 [NIST Student t table](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm).
+
+## Additional inference and diagnostics
+
+```istat
+anovaResult = anova([1 2 3; 4 5 6; 7 8 9]);
+fit = chiSquareTest([12 18 30], [20 20 20]);
+association = chiSquareIndependence([10 20 30; 20 20 20]);
+ranks = mannWhitneyU([1 2 3], [4 5 6]);
+interval = bootstrapCI([1 2 4 8], median, 2000, 0.95, 42);
+diagnostics = regressionDiagnostics([1 2 3 4], [1 3 2 5]);
+plotResiduals([1 2 3 4], [1 3 2 5]);
+plotQQ(diagnostics.residuals);
+```
+
+| Function | Behavior |
+| --- | --- |
+| `anovaOneWay(groups)` / `anova(groups)` | Classical one-way ANOVA. Rows are groups; returns F `statistic`, `pValue`, `dfBetween`, `dfWithin`, sums of squares, group means/sizes and `etaSquared`. |
+| `chiSquareTest(observed, expected?)` | Pearson goodness-of-fit test. Expected **counts** default to equal counts and must sum to the observed total. Returns statistic, p-value, degrees of freedom and expected counts. |
+| `chiSquareIndependence(table, correction=false)` | Pearson independence test for a contingency table. Yates correction is optional and restricted to 2×2 tables. Also returns `cramersV`, computed from the uncorrected statistic. |
+| `mannWhitneyU(x, y, method="auto", continuity=true)` | Two-sided independent-sample rank test; returns U for the first sample, `u2`, p-value and `rankBiserial` (positive when x tends to be larger). |
+| `bootstrapCI(data, statistic=mean, resamples=2000, level=0.95, seed?, method="percentile")` | Percentile or `"basic"` bootstrap interval; returns estimate, bounds, standard error and bias. Accepts a scalar-valued user function. An explicit seed makes the result reproducible; otherwise it uses the environment's `setSeed` stream. |
+| `regressionDiagnostics(x, y)` | Simple linear regression with intercept; includes fitted values, residuals, standardized residuals, leverage, Cook distances, residual degrees of freedom, residual standard error and RMSE. |
+| `normalQuantile(p, mean=0, sd=1)` | Inverse normal CDF; p=0 and p=1 return negative/positive infinity. |
+| `plotResiduals(x, y, title?)` / `plotQQ(data, title?)` | Residual-versus-fitted and normal Q–Q scatter charts, retained in chart history. |
+
+ANOVA assumes independent observations, normal errors and equal group variances. Groups may differ in size; empty groups and zero residual variance are rejected. Chi-square inputs are nonnegative integer counts; table margins and expected counts must be positive. Both chi-square results expose `minExpected` and `smallExpectedCount` (expected count below 5): the asymptotic approximation may be poor for sparse counts. Goodness-of-fit uses k−1 degrees of freedom, without adjustment for estimated parameters.
+
+Mann–Whitney tests distributions; interpreting it as a location comparison requires comparable distribution shapes. Automatic exact calculation requires no ties, a smaller sample of at most 8 and at most 60 total observations. Otherwise it uses a tie-corrected normal approximation with optional continuity correction. Forced exact calculation rejects ties or larger samples.
+
+Bootstrap assumes independent observations and requires at least two finite values, 2–100,000 resamples and at most 10 million total draws. The statistic must return a finite scalar. These intervals do not implement BCa correction. Diagnostic standardized residuals and Cook distances are NaN for zero residual variance or leverage of one. Q–Q plots are exploratory, without a normality-test p-value.
+
+References: [SciPy ANOVA](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html), [chi-square](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html), [Mann–Whitney](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html), [bootstrap](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html), [NIST regression diagnostics](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm).

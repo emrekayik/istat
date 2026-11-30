@@ -197,4 +197,35 @@ disp("Histogram SVG characters:", length(histogramSvg));
 % Uncomment to save a chart in the current working directory:
 % savedFile = saveSvg("histogram.svg", histogramSvg);`,
   },
+  {
+    id: "advanced-inference",
+    title: "ANOVA, chi-square and resampling",
+    titleTr: "ANOVA, ki-kare ve yeniden örnekleme",
+    category: "Statistics",
+    categoryTr: "İstatistik",
+    code: `groups = [1 2 3; 4 5 6; 7 8 9];
+anovaResult = anova(groups);
+goodnessOfFit = chiSquareTest([12 18 30], [20 20 20]);
+independence = chiSquareIndependence([10 20 30; 20 20 20]);
+rankTest = mannWhitneyU([1 2 3], [4 5 6]);
+interval = bootstrapCI([1 2 4 8], median, 500, 0.95, 42);
+disp(anovaResult);
+disp(goodnessOfFit);
+disp(independence);
+disp(rankTest);
+disp(interval);`,
+  },
+  {
+    id: "regression-diagnostics",
+    title: "Regression diagnostics",
+    titleTr: "Regresyon tanılama",
+    category: "Charts",
+    categoryTr: "Grafikler",
+    code: `x = [1 2 3 4 5];
+y = [2 4 3 6 8];
+diagnostics = regressionDiagnostics(x, y);
+disp(diagnostics);
+plotResiduals(x, y);
+plotQQ(diagnostics.residuals);`,
+  },
 ];

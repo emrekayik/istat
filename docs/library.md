@@ -240,3 +240,25 @@ The default canvas is 720 × 440. Line markers are shown automatically for up to
 300 points; larger lines retain every data point in the polyline without adding
 thousands of circle elements. Long category labels are abbreviated with full
 labels in their tooltips. Exported SVGs include their background color.
+
+## Additional statistical methods
+
+The library exports `anovaOneWay`, `chiSquareTest`, `chiSquareIndependence`,
+`mannWhitneyU`, `bootstrapCI`, `normalQuantile`, `regressionDiagnostics`,
+`normalQQPoints`, `residualPlotToSvg` and `qqPlotToSvg`.
+
+```ts
+import { anovaOneWay, bootstrapCI, median, regressionDiagnostics, residualPlotToSvg } from "./src/istat";
+anovaOneWay([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+bootstrapCI([1, 2, 4, 8], median, { resamples: 2000, level: 0.95, seed: 42, method: "percentile" });
+regressionDiagnostics([1, 2, 3, 4], [1, 3, 2, 5]);
+residualPlotToSvg([1, 2, 3, 4], [1, 3, 2, 5], { theme: "dark" });
+```
+
+Unlike the language's positional bootstrap arguments, the library accepts a
+`BootstrapOptions` object. It also accepts `random: () => number` for a custom
+source returning values in [0, 1); do not combine `random` and `seed`.
+The `anova` alias and `plotResiduals`/`plotQQ` names belong to the language;
+use `anovaOneWay` and the SVG functions in TypeScript.
+See [language reference](language.md#additional-inference-and-diagnostics) for
+signatures, result fields, assumptions and numerical limits.

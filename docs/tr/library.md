@@ -180,3 +180,25 @@ barToSvg(["A", "B", "C"], [4, 7, 2], { title: "Counts" });
 Giriş noktası `descriptive`, `correlation`, `regression`, `streaming`, `sorting`, `internal`, `render`, `matrix`, `probability`, `io` ve `time` ad alanlarını dışa aktarır. Ayrıca `Data`, `Bin`, `BenchmarkResult`, `DescriptiveSummary`, `LinearRegressionResult` ve `PolynomialRegressionResult` dahil olmak üzere genel fonksiyonları ve türleri yeniden dışa aktarır.
 
 Uygulama modülleri `src/istat/` altında düzenlenmiştir; ilgili `index.ts` dosyaları karşılık gelen ad alanı dışa aktarımlarını tanımlar.
+
+## Ek istatistik yöntemleri
+
+Kütüphane `anovaOneWay`, `chiSquareTest`, `chiSquareIndependence`,
+`mannWhitneyU`, `bootstrapCI`, `normalQuantile`, `regressionDiagnostics`,
+`normalQQPoints`, `residualPlotToSvg` ve `qqPlotToSvg` fonksiyonlarını dışa aktarır.
+
+```ts
+import { anovaOneWay, bootstrapCI, median, regressionDiagnostics, residualPlotToSvg } from "./src/istat";
+anovaOneWay([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+bootstrapCI([1, 2, 4, 8], median, { resamples: 2000, level: 0.95, seed: 42, method: "percentile" });
+regressionDiagnostics([1, 2, 3, 4], [1, 3, 2, 5]);
+residualPlotToSvg([1, 2, 3, 4], [1, 3, 2, 5], { theme: "dark" });
+```
+
+Kütüphanenin bootstrap fonksiyonu, dildeki sıralı argümanlar yerine
+`BootstrapOptions` nesnesi kabul eder. Özel rastgele sayı kaynağı için [0, 1)
+aralığında değer döndüren `random: () => number` kullanılabilir; `random` ve
+`seed` birlikte verilmez. `anova` takma adı ile `plotResiduals`/`plotQQ` adları
+dile aittir; TypeScript tarafında `anovaOneWay` ve SVG fonksiyonlarını kullanın.
+İmzalar, sonuç alanları, varsayımlar ve sınırlar için
+[dil referansına](language.md#ek-çıkarım-yöntemleri-ve-tanılama) bakın.

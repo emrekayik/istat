@@ -133,6 +133,16 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   await nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent.slice(beforeConsole)).not.toContain("Undefined variable");
   expect(nodes.get("chart-title")!.textContent).toBe("Sample distribution");
+  code = 'disp(anova([1 2 3; 4 5 6; 7 8 9]).statistic); disp(chiSquareTest([10 10]).pValue); disp(mannWhitneyU([1 2 3], [4 5 6]).pValue); disp(bootstrapCI([1 2 4 8], median, 100, 0.95, 42).estimate); plotResiduals([1 2 3 4], [1 3 2 5]); plotQQ([1 2 4]);';
+  const beforeInference = nodes.get("output")!.textContent.length;
+  await nodes.get("run-button")!.fire("click");
+  await Bun.sleep(10);
+  const inferenceOutput = nodes.get("output")!.textContent.slice(beforeInference);
+  expect(inferenceOutput).not.toContain("Error");
+  expect(inferenceOutput).toContain("27");
+  expect(inferenceOutput).toContain("0.1");
+  expect(nodes.get("chart-title")!.textContent).toBe("Normal Q-Q plot");
+  expect(nodes.get("chart-svg")!.innerHTML).toContain("Theoretical normal quantile");
   // Isolate the following chart-history checks from this regression chart.
   await nodes.get("chart-clear")!.fire("click");
   code = 'first = plotLine([1 2], [3 4], "Trend"); bar(["A" "B"], [5 6], "Counts");';
