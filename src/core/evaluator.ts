@@ -281,6 +281,7 @@ export class Environment {
     // --- istat Correlation ---
     this.registerFunction("anovaOneWay", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
+    this.registerFunction("mannWhitneyU", (x, y, method = "auto", continuity = true) => istat.mannWhitneyU(toArray(x), toArray(y), method, Boolean(continuity)));
     this.registerFunction("chiSquareTest", (observed, expected?) => istat.chiSquareTest(toArray(observed), expected === undefined ? undefined : toArray(expected)));
     this.registerFunction("chiSquareIndependence", (table, correction = false) => istat.chiSquareIndependence(table, Boolean(correction)));
     this.registerFunction("studentTCdf", (t, df) => istat.studentTCdf(Number(t), Number(df)));

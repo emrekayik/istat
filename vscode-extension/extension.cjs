@@ -1,4 +1,5 @@
 const builtinFunctions = [
+  ["mannWhitneyU", "mannWhitneyU(x, y, method, continuity)", "Inference"],
   ["chiSquareTest", "chiSquareTest(observed, expected)", "Inference"],
   ["chiSquareIndependence", "chiSquareIndependence(table, correction)", "Inference"],
   ["anova", "anova(groups)", "Inference"],
