@@ -228,4 +228,17 @@ disp(diagnostics);
 plotResiduals(x, y);
 plotQQ(diagnostics.residuals);`,
   },
+  {
+    id: "multiple-regression-inference",
+    title: "Multiple regression inference",
+    titleTr: "Çoklu regresyonda çıkarım",
+    category: "Statistics",
+    categoryTr: "İstatistik",
+    code: `x = [-1,-1; -1,1; 1,-1; 1,1];
+y = [-3, 1, -1, 7];
+model = multireg(x, y, true, 0.95);
+disp(model.parameterStatistics);
+disp(model.adjustedR2);
+disp(model.vif);`,
+  },
 ];

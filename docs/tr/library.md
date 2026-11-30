@@ -228,3 +228,31 @@ Büyük merkezli x değerlerinde katsayıları elle değerlendirmek basamak kayb
 yol açabilir; `model.predict(x)` normalize edilmiş modeli kullanır. Sayısal
 aralığı aşan katsayılar ve tahminler hata verir. Yüksek dereceler yine kötü
 koşullu olabilir; ölçekleme bunu tüm modeller için ortadan kaldırmaz.
+
+## Çoklu regresyonda katsayı çıkarımı
+
+`multipleRegression(X, y, includeIntercept=true, level=0.95)`; dilde aynı imza
+`multireg` ile de kullanılabilir. Güven düzeyi 0 ile 1 arasında olmalıdır.
+Sonuçta `adjustedR2`, `residualDegreesOfFreedom`, `residualStandardError`,
+`parameterStatistics` ve `vif` alanları bulunur. `parameterStatistics` sırası,
+varsa sabit terim, ardından x1, x2, ... şeklindedir. Her kayıt `term`, `estimate`,
+`standardError`, `statistic`, iki yönlü `pValue` ve `confidenceInterval`
+(`lower`, `upper`, `level`) içerir. Testin sıfır hipotezi katsayının sıfır olmasıdır.
+
+Standart hatalar klasik OLS hata kovaryansını kullanır; bağımsız, eşit varyanslı
+hatalar varsayılır ve küçük örneklemlerde t çıkarımı normal hatalar gerektirir.
+Bunlar heteroskedastisiteye dayanıklı standart hatalar değildir. Artık serbestlik
+derecesi n−p'dir; p sabit terim dahil parametre sayısıdır. n=p olduğunda model
+korunur ancak standart hata, t/p, aralıklar ve düzeltilmiş R² NaN olur.
+Sıfır standart hatada t ve p NaN'dır. VIF her açıklayıcı için bir değer içerir;
+sabit terimli modelde merkezlenmiş, sabit terimsiz modelde merkezlenmemiş
+kareler toplamı kullanılır. Sabit terimin VIF değeri raporlanmaz.
+
+```istat
+model = multireg([-1,-1; -1,1; 1,-1; 1,1], [-3,1,-1,7], true, 0.95);
+disp(model.parameterStatistics);
+disp(model.adjustedR2);
+disp(model.vif);
+```
+
+Formül referansı: [statsmodels OLS sonuçları](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.html).

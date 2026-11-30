@@ -329,3 +329,31 @@ original x. For predictors with large offsets, evaluating those coefficients
 manually can lose precision; `model.predict(x)` evaluates the normalized model.
 Coefficients and predictions outside the finite numeric range are rejected.
 High-degree fits can still be ill-conditioned despite scaling.
+
+## Multiple regression coefficient inference
+
+`multipleRegression(X, y, includeIntercept=true, level=0.95)` also has the
+language alias `multireg`. The confidence level must lie strictly between 0 and 1.
+Results include `adjustedR2`, `residualDegreesOfFreedom`, `residualStandardError`,
+`parameterStatistics` and `vif`. Parameter records are ordered intercept (when
+included), x1, x2, ...; each contains `term`, `estimate`, `standardError`, t
+`statistic`, two-sided `pValue` and `confidenceInterval` (`lower`, `upper`, `level`).
+The null hypothesis is a zero coefficient.
+
+Standard errors use classical OLS covariance, assuming independent errors with
+constant variance; small-sample t inference also assumes normal errors. These
+are not heteroskedasticity-robust errors. Residual degrees of freedom are n−p,
+where p includes the intercept. When n=p the fitted model remains available,
+but standard errors, t/p, intervals and adjusted R² are NaN. Zero standard error
+produces NaN t and p. VIF contains one value per predictor, using centered sums
+of squares with an intercept and uncentered sums without one; the intercept
+itself has no reported VIF.
+
+```istat
+model = multireg([-1,-1; -1,1; 1,-1; 1,1], [-3,1,-1,7], true, 0.95);
+disp(model.parameterStatistics);
+disp(model.adjustedR2);
+disp(model.vif);
+```
+
+Formula reference: [statsmodels OLS results](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.html).

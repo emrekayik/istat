@@ -1,7 +1,22 @@
 import type { Data, Matrix } from "../internal/types";
+import { studentTCdf, studentTQuantile, type ConfidenceInterval } from "../inference";
 import { mean } from "../descriptive/mean";
 
+export interface RegressionParameterStatistics {
+  readonly term: string;
+  readonly estimate: number;
+  readonly standardError: number;
+  readonly statistic: number;
+  readonly pValue: number;
+  readonly confidenceInterval: ConfidenceInterval;
+}
+
 export interface MultipleRegressionResult {
+  readonly adjustedR2: number;
+  readonly residualDegreesOfFreedom: number;
+  readonly residualStandardError: number;
+  readonly parameterStatistics: RegressionParameterStatistics[];
+  readonly vif: number[];
   readonly coefficients: number[];
   readonly intercept: number;
   readonly r2: number;
@@ -9,7 +24,8 @@ export interface MultipleRegressionResult {
 }
 
 /** Fits y = intercept + X * coefficients using scaled Householder QR. */
-export function multipleRegression(x: Matrix, y: Data, includeIntercept = true): MultipleRegressionResult {
+export function multipleRegression(x: Matrix, y: Data, includeIntercept = true, level = 0.95): MultipleRegressionResult {
+  if (!Number.isFinite(level) || level <= 0 || level >= 1) throw new RangeError("multipleRegression: level must be strictly between 0 and 1");
   if (x.length !== y.length) throw new RangeError("multipleRegression: x and y lengths must match");
   const features = x[0]?.length ?? 0;
   const columns = features + Number(includeIntercept);
@@ -60,5 +76,37 @@ export function multipleRegression(x: Matrix, y: Data, includeIntercept = true):
   const average = includeIntercept ? mean(y) : 0;
   const total = y.reduce((sum, value) => sum + (value - average) ** 2, 0);
   const residual = y.reduce((sum, value, i) => sum + (value - predict(x[i]!)) ** 2, 0);
-  return { coefficients, intercept, r2: total === 0 ? (residual < tolerance ? 1 : 0) : 1 - residual / total, predict };
+  const r2 = total === 0 ? (residual < tolerance ? 1 : 0) : 1 - residual / total;
+  const residualDegreesOfFreedom = x.length - columns;
+  const mse = residualDegreesOfFreedom > 0 ? residual / residualDegreesOfFreedom : NaN;
+  // Invert the triangular QR factor; covariance = MSE * R^-1 R^-T,
+  // with each original parameter's column scale restored afterwards.
+  const inverse = Array.from({ length: columns }, () => new Array<number>(columns).fill(0));
+  for (let j = 0; j < columns; j++) {
+    for (let i = columns - 1; i >= 0; i--) {
+      let value = i === j ? 1 : 0;
+      for (let k = i + 1; k < columns; k++) value -= a[i]![k]! * inverse[k]![j]!;
+      inverse[i]![j] = value / a[i]![i]!;
+    }
+  }
+  const unscaledErrors = inverse.map((row, i) => row.reduce((norm, value) => Math.hypot(norm, value), 0) / scales[i]!);
+  const critical = residualDegreesOfFreedom > 0 ? -studentTQuantile((1 - level) / 2, residualDegreesOfFreedom) : NaN;
+  const parameterStatistics = raw.map((estimate, i) => {
+    const standardError = Math.sqrt(mse) * unscaledErrors[i]!;
+    const statistic = standardError > 0 ? estimate / standardError : NaN;
+    const pValue = Number.isNaN(statistic) ? NaN : 2 * studentTCdf(-Math.abs(statistic), residualDegreesOfFreedom);
+    const margin = critical * standardError;
+    return { term: includeIntercept && i === 0 ? "intercept" : `x${i + Number(!includeIntercept)}`,
+      estimate, standardError, statistic, pValue,
+      confidenceInterval: { lower: estimate - margin, upper: estimate + margin, level } };
+  });
+  const vif = Array.from({ length: features }, (_, j) => {
+    const average = includeIntercept ? x.reduce((sum, row) => sum + row[j]! / x.length, 0) : 0;
+    const norm = x.reduce((sum, row) => Math.hypot(sum, row[j]! - average), 0);
+    return (unscaledErrors[j + Number(includeIntercept)]! * norm) ** 2;
+  });
+  return { coefficients, intercept, r2, predict, parameterStatistics, vif,
+    residualDegreesOfFreedom, residualStandardError: Math.sqrt(mse),
+    adjustedR2: residualDegreesOfFreedom > 0 ? 1 - (1 - r2) * (x.length - Number(includeIntercept)) / residualDegreesOfFreedom : NaN };
+
 }
