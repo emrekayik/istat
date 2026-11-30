@@ -2,7 +2,7 @@
   "name": "istat-language-support",
   "displayName": "iStat Language Support",
   "description": "Syntax highlighting, snippets, and autocomplete for iStat scripts.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "istat",
   "license": "MIT",
   "engines": {

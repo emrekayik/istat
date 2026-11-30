@@ -29,7 +29,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Check release version
-        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./packages/istat/package.json").version')"
+        run: |
+          node -e 'for (const file of ["./package.json", "./packages/istat/package.json", "./vscode-extension/package.json"]) { if (process.env.GITHUB_REF_NAME !== "v" + require(file).version) throw new Error("Release version mismatch: " + file); }'
 
       - name: Verify
         run: |
@@ -48,11 +49,14 @@ jobs:
           mkdir -p dist/istat/docs
           cp docs/library.md dist/istat/docs/library.md
           npm pack ./dist/istat --pack-destination ./dist/packages
+          npm pack ./dist/cli --pack-destination ./dist/packages
           extension_version=$(node -p "require('./vscode-extension/package.json').version")
           cd vscode-extension
           npx --yes @vscode/vsce package --out "../dist/packages/istat-language-support-${extension_version}.vsix"
           cd ..
           tar -czf "dist/packages/istat-cli-${GITHUB_REF_NAME}.tar.gz" -C dist/cli .
+          cd dist/packages
+          sha256sum *.tgz *.tar.gz *.vsix > SHA256SUMS
 
       - name: Create GitHub Release
         env:

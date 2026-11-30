@@ -8,6 +8,21 @@ iStat is a Bun-based command-line statistics environment with its own statistica
 
 ## Install
 
+Install the released CLI globally with [Bun](https://bun.sh/) 1.4.4 or newer:
+
+```sh
+bun add --global https://github.com/emrekayik/istat/releases/download/v0.2.0/istat-cli-0.2.0.tgz
+istat --version
+istat
+```
+
+Alternatively, download `istat-cli-v0.2.0.tar.gz` from
+[GitHub Releases](https://github.com/emrekayik/istat/releases/tag/v0.2.0), extract
+it and run `bun install --production`, then `bun index.js` in that directory.
+Use `istat editor` (or `bun index.js editor`) to start the local Studio.
+
+For development, clone the repository and install its dependencies:
+
 ```sh
 bun install
 ```
@@ -137,7 +152,7 @@ bun run build:site    # Build the static website
 
 GitHub Actions runs checks and creates CLI, library (`.tgz`), and VS Code (`.vsix`)
 artifacts for pushes and pull requests. Push a tag matching the library version
-(for example, `v0.1.0`) to create a GitHub Release with those packages attached.
+(for example, `v0.2.0`) to create a GitHub Release with those packages attached.
 
 ## Project layout
 

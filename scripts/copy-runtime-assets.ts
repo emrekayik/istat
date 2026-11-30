@@ -22,6 +22,8 @@ await Bun.write(join(output, "package.json"), JSON.stringify({
   type: "module",
   private: true,
   bin: { istat: "./index.js" },
+  engines: { bun: ">=1.4.4" },
+  files: ["index.js", "index.js.map", "worker.js", "grammar.peggy", "public", "docs", "INSTALL.txt"],
   dependencies: {
     "@opentui/core": source.dependencies["@opentui/core"],
     "ace-builds": source.dependencies["ace-builds"],

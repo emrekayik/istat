@@ -375,12 +375,12 @@ describe("iStat CLI", () => {
     const help = await runCli(["--help", "--format", "toon"]);
 
     expect(help.exitCode).toBe(0);
-    expect(help.stdout).toContain("istat v0.1.0");
+    expect(help.stdout).toContain("istat v0.2.0");
     expect(help.stdout).toContain("eval");
     expect(help.stdout).toContain("run");
 
     const version = await runCli(["--version", "--format", "toon"]);
     expect(version.exitCode).toBe(0);
-    expect(version.stdout.trim()).toBe("istat v0.1.0");
+    expect(version.stdout.trim()).toBe("istat v0.2.0");
   });
 });

@@ -18,7 +18,7 @@ available, then run these commands from this folder:
 
 ```sh
 npx @vscode/vsce package
-code --install-extension istat-language-support-0.1.0.vsix
+code --install-extension istat-language-support-0.2.0.vsix
 ```
 
 The extension recognizes `.istat` files and highlights iStat keywords,
