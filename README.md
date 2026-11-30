@@ -145,3 +145,9 @@ artifacts for pushes and pull requests. Push a tag matching the library version
 - `scripts/build-site.ts` — static site build
 - `examples/` — runnable `.istat` scripts
 - `test/` — CLI-language and library tests
+
+The browser chart viewer keeps up to 50 charts across script runs. Use the
+history picker or arrows to compare plots, **Expand** for a larger view, and the
+zoom controls to inspect detail. Switch between dark/light themes or toggle the
+grid. Hover points and bars for values. Export the selected chart as SVG, a 2×
+resolution PNG, or its original data as CSV. **Clear charts** removes the history.

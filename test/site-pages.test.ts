@@ -41,10 +41,16 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
     value = ""; textContent = ""; innerHTML = ""; disabled = false;
     dataset: Record<string, string> = {};
+    styles = new Map<string, string>();
+    style = { setProperty: (name: string, value: string) => this.styles.set(name, value) };
     files: File[] = [];
     children: Node[] = [];
     listeners = new Map<string, Function[]>();
-    classList = { toggle() {}, add() {}, remove() {} };
+    classes = new Set<string>();
+    classList = {
+      toggle: (name: string, force?: boolean) => { const value = force ?? !this.classes.has(name); if (value) this.classes.add(name); else this.classes.delete(name); return value; },
+      add: (name: string) => this.classes.add(name), remove: (name: string) => this.classes.delete(name),
+    };
     addEventListener(name: string, fn: Function) { this.listeners.set(name, [...(this.listeners.get(name) ?? []), fn]); }
     async fire(name: string, event: unknown = { preventDefault() {} }) { await Promise.all((this.listeners.get(name) ?? []).map((fn) => fn(event))); }
     append(...children: Node[]) { this.children.push(...children); }
@@ -115,6 +121,30 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  code = 'first = plotLine([1 2], [3 4], "Trend"); bar(["A" "B"], [5 6], "Counts");';
+  await nodes.get("run-button")!.fire("click");
+  await Bun.sleep(10);
+  expect(nodes.get("chart-select")?.children.length).toBe(2);
+  expect(nodes.get("output")!.textContent).not.toContain("<svg");
+  await nodes.get("chart-previous")!.fire("click");
+  expect(nodes.get("chart-title")!.textContent).toBe("Trend");
+  await nodes.get("chart-download-csv")!.fire("click");
+  expect(await downloaded.at(-1)!.text()).toBe("x,y\n1,3\n2,4\n");
+  nodes.get("chart-theme")!.value = "light";
+  await nodes.get("chart-theme")!.fire("change");
+  expect(nodes.get("chart-svg")!.innerHTML).toContain("#ffffff");
+  await nodes.get("chart-download")!.fire("click");
+  expect(await downloaded.at(-1)!.text()).toContain('role="img"');
+  await nodes.get("chart-expand")!.fire("click");
+  expect(nodes.get("chart-panel")!.classes.has("is-expanded")).toBe(true);
+  await nodes.get("chart-expand")!.fire("click");
+  expect(nodes.get("chart-panel")!.classes.has("is-expanded")).toBe(false);
+  await nodes.get("chart-zoom-in")!.fire("click");
+  expect(nodes.get("chart-svg")!.styles.get("--chart-zoom")).toBe("1.25");
+  code = "2+2";
+  await nodes.get("run-button")!.fire("click");
+  await Bun.sleep(10);
+  expect(nodes.get("chart-title")!.textContent).toBe("Trend");
   if (body.dataset.page === "playground") {
     nodes.get("workspace-data-input")!.files = [new File(["score\n10\n20\n"], "scores.csv")];
     await nodes.get("workspace-data-input")!.fire("change");

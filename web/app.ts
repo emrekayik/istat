@@ -1,4 +1,3 @@
-import type { ChartInfo } from "../src/core/charts";
 import type { EditorExample } from "../src/editor/examples";
 import { configureRuntime } from "../src/core/runtime";
 import {
@@ -9,6 +8,7 @@ import {
 import { createEnvironment, evaluate, formatValue } from "./interpreter";
 import { translate, type Language } from "./i18n";
 import { setupWorkspace } from "./workspace";
+import { setupChartPanel } from "./chart-panel";
 
 interface DocEntry {
   id: string;
@@ -43,11 +43,7 @@ const resetButton = mustGet<HTMLButtonElement>("reset-button");
 const clearOutputButton = mustGet<HTMLButtonElement>("clear-output");
 const replForm = mustGet<HTMLFormElement>("repl-form");
 const replInput = mustGet<HTMLInputElement>("repl-input");
-const chartPanel = mustGet<HTMLElement>("chart-panel");
-const chartToggle = mustGet<HTMLButtonElement>("chart-toggle");
-const chartTitle = mustGet<HTMLElement>("chart-title");
-const chartSvg = mustGet<HTMLElement>("chart-svg");
-const chartDownload = mustGet<HTMLButtonElement>("chart-download");
+
 
 let language: Language = readInitialLanguage();
 let docs: DocEntry[] = [];
@@ -55,7 +51,7 @@ let examples: EditorExample[] = [];
 let editor: EditorAdapter;
 let selectedExample: EditorExample | undefined;
 let currentDocId = "language";
-let activeChart: ChartInfo | undefined;
+let chartViewer: ReturnType<typeof setupChartPanel>;
 let statusKey = "status.ready";
 let statusKind: StatusKind = "ready";
 let replEnvironment = createEnvironment();
@@ -108,31 +104,6 @@ function isSvg(value: unknown): value is string {
   return typeof value === "string" && value.trimStart().startsWith("<svg");
 }
 
-function latestChart(environment: Environment): ChartInfo | undefined {
-  const charts = environment.getCharts();
-  return charts.length ? charts[charts.length - 1] : undefined;
-}
-
-function showChart(chart: ChartInfo | undefined): void {
-  activeChart = chart;
-  if (!chart) {
-    chartPanel.hidden = true;
-    chartToggle.hidden = true;
-    return;
-  }
-  chartPanel.hidden = false;
-  chartToggle.hidden = false;
-  chartTitle.textContent = chart.title || t("chart.title");
-  chartSvg.innerHTML = chart.svg;
-  updateChartToggleLabel();
-}
-
-function updateChartToggleLabel(): void {
-  chartToggle.textContent = t(
-    chartPanel.hidden ? "studio.showChart" : "studio.hideChart"
-  );
-}
-
 function applyTranslations(): void {
   document.documentElement.lang = language;
   document.title = t(document.body.dataset.page === "playground" ? "workspace.metaTitle" : "meta.title");
@@ -171,11 +142,8 @@ function setLanguage(next: Language): void {
   rebuildDocsSelect();
   if (docs.length) renderDoc();
   setStatus(statusKey, statusKind);
-  updateChartToggleLabel();
+  chartViewer?.refresh();
   refreshWorkspace?.();
-  if (activeChart) {
-    chartTitle.textContent = activeChart.title || t("chart.title");
-  }
   if (!output.textContent) output.textContent = t("output.replIntro");
 }
 
@@ -321,7 +289,7 @@ function runScript(): void {
       }
 
       const variables = [...environment.getVariables()].filter(
-        ([name]) => name !== "ans"
+        ([name, value]) => name !== "ans" && !isSvg(value)
       );
       if (variables.length) {
         sections.push(
@@ -340,7 +308,7 @@ function runScript(): void {
           sections.join("\n\n") || t("output.noOutput")
         }`
       );
-      showChart(latestChart(environment));
+      chartViewer.add(environment.getCharts());
       setStatus("status.done", "success");
     } catch (error) {
       appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);
@@ -360,7 +328,7 @@ function runRepl(code: string): void {
       lines = [t("output.varsCleared")];
     } else if (["vars", "who", "whos"].includes(code)) {
       const variables = [...replEnvironment.getVariables()].filter(
-        ([name]) => name !== "ans"
+        ([name, value]) => name !== "ans" && !isSvg(value)
       );
       lines = variables.length
         ? [
@@ -372,6 +340,7 @@ function runRepl(code: string): void {
     } else if (code === "help" || code === "?") {
       lines = [t("output.help")];
     } else {
+      const previousCharts = new Set(replEnvironment.getCharts());
       const result = evaluate(code, replEnvironment);
       lines = result.outputs
         .filter((entry) => !isSvg(entry.value))
@@ -380,7 +349,7 @@ function runRepl(code: string): void {
         lines = [`${t("output.answer")} =\n${formatValue(result.lastValue)}`];
       }
       if (!lines.length) lines = [t("output.noOutput")];
-      showChart(latestChart(replEnvironment));
+      chartViewer.add(replEnvironment.getCharts().filter((chart) => !previousCharts.has(chart)));
     }
 
     appendOutput(lines.join("\n"));
@@ -559,18 +528,6 @@ function setupRepl(): void {
   });
 }
 
-function setupChart(): void {
-  chartToggle.addEventListener("click", () => {
-    chartPanel.hidden = !chartPanel.hidden;
-    updateChartToggleLabel();
-  });
-
-  chartDownload.addEventListener("click", () => {
-    if (!activeChart) return;
-    downloadFile("istat-chart.svg", activeChart.svg, "image/svg+xml");
-  });
-}
-
 function setupDocs(): void {
   docsSelect.addEventListener("change", () => selectDoc(docsSelect.value));
 
@@ -621,9 +578,7 @@ function setupEditorActions(): void {
 
   clearOutputButton.addEventListener("click", () => {
     output.textContent = t("output.cleared");
-    activeChart = undefined;
-    chartPanel.hidden = true;
-    chartToggle.hidden = true;
+    chartViewer.clear();
   });
 
   exampleSelect.addEventListener("change", () => {
@@ -718,7 +673,7 @@ async function init(): Promise<void> {
   setupCopyButtons();
   setupEditorActions();
   setupRepl();
-  setupChart();
+  chartViewer = setupChartPanel(t, downloadFile);
   setupDocs();
   setupHashNavigation();
 
@@ -732,7 +687,7 @@ async function init(): Promise<void> {
   rebuildDocsSelect();
   if (examples[0]) loadExample(examples[0].id);
   selectDoc(currentDocId);
-  updateChartToggleLabel();
+  chartViewer?.refresh();
 
   if (document.body.dataset.page === "playground") {
     refreshWorkspace = setupWorkspace(editor, t, downloadFile);

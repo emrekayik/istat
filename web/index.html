@@ -187,9 +187,31 @@
                 <div id="chart-panel" class="chart-panel" hidden>
                   <div class="chart-heading">
                     <span id="chart-title" class="chart-title">Chart</span>
-                    <button id="chart-download" class="text-button" type="button" data-i18n="studio.downloadSvg">Download SVG</button>
+                    <div class="chart-history-nav">
+                      <button id="chart-previous" class="text-button" type="button" aria-label="Previous chart">‹</button>
+                      <select id="chart-select" aria-label="Chart history"></select>
+                      <button id="chart-next" class="text-button" type="button" aria-label="Next chart">›</button>
+                    </div>
+                    <button id="chart-expand" class="text-button" type="button" aria-expanded="false" data-i18n="chart.expand">Expand</button>
+                  </div>
+                  <div class="chart-tools">
+                    <select id="chart-theme" aria-label="Chart theme">
+                      <option value="dark" data-i18n="chart.dark">Dark</option>
+                      <option value="light" data-i18n="chart.light">Light</option>
+                    </select>
+                    <label><input id="chart-grid-toggle" type="checkbox" checked> <span data-i18n="chart.grid">Grid</span></label>
+                    <div class="chart-zoom-tools">
+                      <button id="chart-zoom-out" class="text-button" type="button" aria-label="Zoom out">−</button>
+                      <button id="chart-zoom-reset" class="text-button" type="button" title="Reset zoom">100%</button>
+                      <button id="chart-zoom-in" class="text-button" type="button" aria-label="Zoom in">+</button>
+                    </div>
+                    <button id="chart-download" class="text-button" type="button" title="Download SVG">SVG ↓</button>
+                    <button id="chart-download-png" class="text-button" type="button" title="Download PNG">PNG ↓</button>
+                    <button id="chart-download-csv" class="text-button" type="button" title="Download CSV">CSV ↓</button>
+                    <button id="chart-clear" class="text-button" type="button" data-i18n="chart.clear">Clear charts</button>
                   </div>
                   <div id="chart-svg" class="chart-svg"></div>
+                  <p id="chart-info" class="chart-info" aria-live="polite"></p>
                 </div>
                 <form id="repl-form" class="repl-form">
                   <label for="repl-input" class="repl-prompt">iStat ❯</label>
