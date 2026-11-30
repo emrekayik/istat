@@ -276,3 +276,15 @@ Do not apply `dropna` separately to paired x/y vectors: that can shift observati
 pairs. Combine the columns into a single matrix, remove rows containing missing
 cells with `dropna`, then extract the cleaned columns for fitting. The same rule
 applies to predictors and responses in multiple regression.
+
+## Polynomial regression numerics
+
+`polynomialRegression(x, y, degree)` (`polyfit` / `polyreg` in the language)
+requires a nonnegative safe integer degree and at least `degree + 1`
+observations. Degree 0 fits a constant. Rank-deficient or numerically
+unidentified models are rejected. The solver applies Householder QR to powers
+of centered, scaled x values. `coefficients` remain in ascending powers of the
+original x. For predictors with large offsets, evaluating those coefficients
+manually can lose precision; `model.predict(x)` evaluates the normalized model.
+Coefficients and predictions outside the finite numeric range are rejected.
+High-degree fits can still be ill-conditioned despite scaling.

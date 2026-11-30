@@ -216,3 +216,15 @@ Eşleşmiş x/y verilerini ayrı ayrı `dropna` ile temizlemeyin: gözlem eşle�
 kayabilir. Önce x/y sütunlarını aynı matriste birleştirin, `dropna` ile eksik
 hücre içeren satırları kaldırın ve temiz sütunları modele verin. Aynı kural
 çoklu regresyonda açıklayıcılar ve yanıt değişkeni için geçerlidir.
+
+## Polinom regresyonun sayısal davranışı
+
+`polynomialRegression(x, y, degree)` (dilde `polyfit` / `polyreg`) için derece,
+sıfır veya pozitif bir güvenli tam sayı olmalıdır; en az `degree + 1` gözlem
+gerekir. Derece 0 sabit model kurar. Tekil veya sayısal olarak rank kaybeden
+modeller hata verir. Çözüm, merkezlenmiş ve ölçeklenmiş x kuvvetlerine uygulanan
+Householder QR kullanır. `coefficients`, özgün x'in artan kuvvetleri sırasındadır.
+Büyük merkezli x değerlerinde katsayıları elle değerlendirmek basamak kaybına
+yol açabilir; `model.predict(x)` normalize edilmiş modeli kullanır. Sayısal
+aralığı aşan katsayılar ve tahminler hata verir. Yüksek dereceler yine kötü
+koşullu olabilir; ölçekleme bunu tüm modeller için ortadan kaldırmaz.
