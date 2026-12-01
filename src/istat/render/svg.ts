@@ -1,3 +1,4 @@
+import { boxSummary } from "../descriptive/box";
 import type { Bin } from "../internal/types";
 
 type Point = readonly [number, number];
@@ -155,4 +156,66 @@ export function histogramToSvg(bins: readonly Bin[], options: SvgChartOptions = 
   const f = frame(options, [bins[0]!.x0, bins.at(-1)!.x1], domain(0, extent(bins.map((b) => b.count))[1], true));
   const rects = bins.map((bin) => `<rect x="${px(f.sx(bin.x0))}" y="${px(f.sy(bin.count))}" width="${px(Math.max(0, f.sx(bin.x1) - f.sx(bin.x0) - 1))}" height="${px(f.sy(0) - f.sy(bin.count))}" rx="2" fill="${f.fill}" tabindex="0"><title>${fmt(bin.x0)}–${fmt(bin.x1)}: ${fmt(bin.count)}</title></rect>`).join("");
   return f.finish(rects, "Histogram", bins.length);
+}
+
+export interface DistributionChartOptions extends SvgChartOptions {
+  /** Gaussian KDE bandwidth in data units. Default: robust Silverman rule. */
+  readonly bandwidth?: number;
+}
+
+function distributionInputs(groups: readonly (readonly number[])[], labels?: readonly string[]) {
+  if (!groups.length) throw new RangeError("Distribution charts require at least one group");
+  const summaries=groups.map(boxSummary);
+  const names=labels ?? groups.map((_,i)=>String(i+1));
+  if (names.length!==groups.length) throw new RangeError("Distribution labels must match groups");
+  return {summaries,names};
+}
+
+/** Tukey boxes with type-7 quartiles and individual outlier marks. */
+export function boxPlotToSvg(groups: readonly (readonly number[])[], labels?: readonly string[], options: SvgChartOptions={}): string {
+  const {summaries,names}=distributionInputs(groups,labels);
+  const f=frame(options,[0,groups.length],domain(...extent(groups.flat())),names);
+  const half=Math.min(30,f.plotW/groups.length*.28);
+  const marks=summaries.map((s,i)=>{
+    const x=f.sx(i+.5), q1=f.sy(s.q1),q3=f.sy(s.q3),median=f.sy(s.median);
+    const tooltip=escapeXml(`${names[i]}: n=${s.count}, Q1=${fmt(s.q1)}, median=${fmt(s.median)}, Q3=${fmt(s.q3)}, whiskers=${fmt(s.lowerWhisker)}–${fmt(s.upperWhisker)}`);
+    const whiskers=`<path d="M${px(x)} ${px(f.sy(s.lowerWhisker))}V${px(f.sy(s.upperWhisker))}M${px(x-half/2)} ${px(f.sy(s.lowerWhisker))}h${px(half)}M${px(x-half/2)} ${px(f.sy(s.upperWhisker))}h${px(half)}" fill="none" stroke="${f.fill}"/>`;
+    const box=`<rect x="${px(x-half)}" y="${px(q3)}" width="${px(half*2)}" height="${px(Math.max(1,q1-q3))}" fill="${f.fill}" fill-opacity=".25" stroke="${f.fill}"/><path d="M${px(x-half)} ${px(median)}h${px(half*2)}" stroke="${f.fill}" stroke-width="2.5"/>`;
+    const outliers=s.outliers.map(v=>`<circle cx="${px(x)}" cy="${px(f.sy(v))}" r="3" fill="${f.fill}" tabindex="0"><title>${escapeXml(names[i]!)}: ${fmt(v)} (outlier)</title></circle>`).join("");
+    return `<g tabindex="0"><title>${tooltip}</title>${whiskers}${box}</g>${outliers}`;
+  }).join("");
+  return f.finish(marks,"Box plot",groups.reduce((n,g)=>n+g.length,0));
+}
+
+/** Gaussian kernel violins, independently normalized to equal maximum widths. */
+export function violinPlotToSvg(groups: readonly (readonly number[])[], labels?: readonly string[], options: DistributionChartOptions={}): string {
+  const {summaries,names}=distributionInputs(groups,labels);
+  if (options.bandwidth!==undefined && (!Number.isFinite(options.bandwidth)||options.bandwidth<=0)) throw new RangeError("Violin bandwidth must be positive and finite");
+  const distributions=groups.map((data,i)=>{
+    const s=summaries[i]!;
+    const average=data.reduce((sum,v)=>sum+v/data.length,0);
+    const sd=data.length>1 ? Math.sqrt(data.reduce((sum,v)=>sum+(v-average)**2,0)/(data.length-1)) : 0;
+    const spread=(s.q3-s.q1)/1.34;
+    const robust=sd>0 && spread>0 ? Math.min(sd,spread) : sd;
+    const bandwidth=options.bandwidth ?? (robust>0 ? .9*robust*data.length**(-.2) : Math.max(Math.abs(s.median)*.05,1));
+    const [min,max]=extent(data),low=min-3*bandwidth,high=max+3*bandwidth;
+    if (![bandwidth,low,high,high-low].every(Number.isFinite)||bandwidth<=0) throw new RangeError("Violin sample magnitude exceeds numeric range");
+    const points=Array.from({length:81},(_,j)=>{
+      const value=low+(high-low)*j/80;
+      const density=data.reduce((sum,v)=>sum+Math.exp(-.5*((value-v)/bandwidth)**2),0)/data.length;
+      return {value,density};
+    });
+    return {points,low,high,bandwidth};
+  });
+  const f=frame(options,[0,groups.length],domain(...extent(distributions.flatMap(d=>[d.low,d.high]))),names);
+  const half=Math.min(70,f.plotW/groups.length*.4);
+  const marks=distributions.map((d,i)=>{
+    const peak=Math.max(...d.points.map(p=>p.density));
+    const x=f.sx(i+.5);
+    const sides=[...d.points.map(p=>[x-half*p.density/peak,f.sy(p.value)]),...d.points.toReversed().map(p=>[x+half*p.density/peak,f.sy(p.value)])];
+    const path=sides.map(([a,b],j)=>`${j?'L':'M'}${px(a!)} ${px(b!)}`).join('')+'Z';
+    const s=summaries[i]!;
+    return `<g tabindex="0"><title>${escapeXml(names[i]!)}: n=${s.count}, median=${fmt(s.median)}, bandwidth=${fmt(d.bandwidth)}</title><path d="${path}" fill="${f.fill}" fill-opacity=".35" stroke="${f.fill}"/><path d="M${px(x)} ${px(f.sy(s.q1))}V${px(f.sy(s.q3))}" stroke="${f.palette.text}" stroke-width="3"/><circle cx="${px(x)}" cy="${px(f.sy(s.median))}" r="3" fill="${f.palette.background}" stroke="${f.palette.text}"/></g>`;
+  }).join('');
+  return f.finish(marks,"Violin plot",groups.reduce((n,g)=>n+g.length,0));
 }

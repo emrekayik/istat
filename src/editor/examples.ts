@@ -252,4 +252,13 @@ blocks = [1 2 3; 2 4 5; 3 5 6; 4 6 7; 5 7 8; 6 8 9];
 disp(friedmanTest(blocks));
 disp(friedmanPostHoc(blocks, "holm"));`,
   },
+  {
+    id: "distribution-charts", title: "Box and violin plots", titleTr: "Kutu ve keman grafikleri",
+    category: "Charts", categoryTr: "Grafikler",
+    code: `groups = [1 2 3 4 15; 2 3 5 6 7; 5 5 5 5 5];
+labels = ["A" "B" "Constant"];
+plotBox(groups, labels, "Group distributions");
+plotViolin(groups, labels, "Smoothed distributions");
+disp(boxSummary([1 2 3 4 15]));`,
+  },
 ];

@@ -336,3 +336,25 @@ yorumu benzer dağılım şekilleri gerektirir; genel test hangi grubun farklı
 olduğunu tek başına göstermez.
 
 References: [SciPy Kruskal–Wallis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html), [SciPy Friedman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.friedmanchisquare.html), [Siegel–Castellan](https://scikit-posthocs.readthedocs.io/en/latest/generated/scikit_posthocs.posthoc_siegel_friedman.html).
+
+## Kutu ve keman grafikleri
+
+`plotBox(data, labels?, title?)` ve `plotViolin(data, labels?, title?, bandwidth?)`
+bir vektör veya her satırı bir grup olan matris kabul eder; grup boyları farklı
+olabilir. Etiket sayısı grup sayısıyla eşleşmelidir. Boş ve sonlu olmayan
+gruplar reddedilir. Grafik geçmişi, tema, SVG/PNG dışa aktarma desteklenir;
+CSV dışa aktarma ham gözlemleri `group,value` sütunlarıyla korur.
+
+`boxSummary(data)`; `count`, `q1`, `median`, `q3`, `lowerWhisker`,
+`upperWhisker`, `outliers` döndürür. Çeyrekler type-7 yöntemiyle hesaplanır;
+bıyıklar 1.5 IQR sınırları içindeki en uç gözlemlerdir. Violin, Gaussian KDE
+ile hesaplanır; varsayılan bant genişliği robust Silverman kuralıdır, sabit
+veride pozitif bir yedek değer kullanılır. Her violin eşit maksimum genişliğe
+normalize edilir; genişlik grup örneklem sayısını göstermez. KDE kuyrukları
+veri aralığının dışına uzanabilir; küçük/sabit örneklemlerde şekil ihtiyatla
+yorumlanmalıdır. Ortadaki çizgi IQR, nokta medyandır. Bant genişliği pozitif
+sonlu bir sayıyla değiştirilebilir. Terminal görünümü grup özetlerini listeler.
+
+TypeScript karşılıkları: `boxPlotToSvg(groups, labels?, options?)`,
+`violinPlotToSvg(groups, labels?, options?)`; groups her zaman grup satırlarıdır.
+`options`, standart SVG seçeneklerini ve violin için `bandwidth` alanını kabul eder.

@@ -283,6 +283,21 @@ export class Environment {
     this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("regressionDiagnostics", (x, y) => istat.regressionDiagnostics(toArray(x), toArray(y)));
     this.registerFunction("normalQuantile", (p, mean = 0, sd = 1) => istat.normalQuantile(Number(p), Number(mean), Number(sd)));
+    this.registerFunction("boxSummary", data => istat.boxSummary(toArray(data)));
+    this.registerFunction("plotBox", (data, labels?, title = "Box plot") => {
+      const groups: number[][] = Array.isArray(data[0]) ? data.map(toArray) : [toArray(data)];
+      const names = labels === undefined ? groups.map((_, i) => String(i + 1)) : toUnknownArray(labels).map(String);
+      const svg = istat.boxPlotToSvg(groups, names, { title });
+      this.registerChart({ kind: "box", groups, labels: names, title, svg });
+      return svg;
+    });
+    this.registerFunction("plotViolin", (data, labels?, title = "Violin plot", bandwidth?) => {
+      const groups: number[][] = Array.isArray(data[0]) ? data.map(toArray) : [toArray(data)];
+      const names = labels === undefined ? groups.map((_, i) => String(i + 1)) : toUnknownArray(labels).map(String);
+      const svg = istat.violinPlotToSvg(groups, names, { title, bandwidth });
+      this.registerChart({ kind: "violin", groups, labels: names, title, svg, bandwidth });
+      return svg;
+    });
     this.registerFunction("plotResiduals", (x, y, title = "Residuals vs fitted") => {
       const diagnostics = istat.regressionDiagnostics(toArray(x), toArray(y));
       const points: [number, number][] = diagnostics.fitted.map((value, i) => [value, diagnostics.residuals[i]!]);

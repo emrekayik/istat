@@ -53,7 +53,7 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
     canvas.dataset.theme = theme.value;
     canvas.style.setProperty("--chart-zoom", String(zoom));
     zoomReset.textContent = `${Math.round(zoom * 100)}%`;
-    const count = chart.kind === "histogram" ? chart.bins.length : chart.kind === "bar" ? chart.values.length : chart.points.length;
+    const count = chart.kind === "box" || chart.kind === "violin" ? chart.groups.reduce((n,g)=>n+g.length,0) : chart.kind === "histogram" ? chart.bins.length : chart.kind === "bar" ? chart.values.length : chart.points.length;
     info.textContent = `${history.index + 1} / ${history.charts.length} · ${count} ${t(chart.kind === "histogram" ? "chart.bins" : "chart.points")} · ${t("chart.tooltipHint")}`;
     expand.textContent = t(expanded ? "chart.collapse" : "chart.expand");
     label();

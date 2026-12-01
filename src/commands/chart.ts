@@ -1,3 +1,4 @@
+import { boxSummary } from "../istat/descriptive/box";
 import type {
   BarChartInfo,
   ChartInfo,
@@ -27,6 +28,12 @@ export function renderChartRows(
   height: number
 ): ChartRow[] {
   switch (chart.kind) {
+    case "box":
+    case "violin":
+      return chart.groups.slice(0, Math.max(1, height)).map((group, i) => {
+        const s = boxSummary(group);
+        return [{ tone: "label", text: `${chart.labels[i]}: Q1=${s.q1}, median=${s.median}, Q3=${s.q3}, outliers=${s.outliers.length}`.slice(0, Math.max(1, width)) }];
+      });
     case "histogram":
       return renderHistogramRows(chart, width, height);
     case "line":
@@ -387,7 +394,7 @@ export function renderBarRows(
 export function chartTitle(chart: ChartInfo | undefined): string {
   if (!chart) return "Chart";
   const label =
-    chart.kind === "histogram"
+    chart.kind === "box" ? "Box plot" : chart.kind === "violin" ? "Violin plot" : chart.kind === "histogram"
       ? "Histogram"
       : chart.kind === "scatter"
         ? "Scatter"

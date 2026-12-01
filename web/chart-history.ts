@@ -1,5 +1,5 @@
 import type { ChartInfo } from "../src/core/charts";
-import { barToSvg, histogramToSvg, lineToSvg, scatterToSvg, type SvgChartOptions } from "../src/istat/render/svg";
+import { boxPlotToSvg, violinPlotToSvg, barToSvg, histogramToSvg, lineToSvg, scatterToSvg, type SvgChartOptions } from "../src/istat/render/svg";
 
 export class ChartHistory {
   readonly charts: ChartInfo[] = [];
@@ -26,6 +26,8 @@ export class ChartHistory {
 export function renderChart(chart: ChartInfo, options: SvgChartOptions = {}): string {
   const style = { title: chart.title, xLabel: chart.xLabel, yLabel: chart.yLabel, ...options };
   switch (chart.kind) {
+    case "box": return boxPlotToSvg(chart.groups, chart.labels, style);
+    case "violin": return violinPlotToSvg(chart.groups, chart.labels, { ...style, bandwidth: chart.bandwidth });
     case "line": return lineToSvg(chart.points, style);
     case "scatter": return scatterToSvg(chart.points, style);
     case "bar": return barToSvg(chart.labels, chart.values, style);
@@ -34,7 +36,9 @@ export function renderChart(chart: ChartInfo, options: SvgChartOptions = {}): st
 }
 
 export function chartToCsv(chart: ChartInfo): string {
-  const rows: (string | number)[][] = chart.kind === "bar"
+  const rows: (string | number)[][] = chart.kind === "box" || chart.kind === "violin"
+    ? [["group", "value"], ...chart.groups.flatMap((group, i) => group.map(value => [chart.labels[i]!, value]))]
+    : chart.kind === "bar"
     ? [["label", "value"], ...chart.labels.map((label, i) => [label, chart.values[i]!])]
     : chart.kind === "histogram"
       ? [["x0", "x1", "count"], ...chart.bins.map((bin) => [bin.x0, bin.x1, bin.count])]

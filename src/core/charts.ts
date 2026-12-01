@@ -36,7 +36,18 @@ export interface BarChartInfo extends ChartLabels {
   readonly svg: string;
 }
 
+export interface DistributionChartInfo extends ChartLabels {
+  readonly kind: "box" | "violin";
+  readonly title?: string;
+  readonly groups: readonly (readonly number[])[];
+  readonly labels: readonly string[];
+  readonly bandwidth?: number;
+  readonly svg: string;
+}
+
 export type ChartInfo =
+  | (DistributionChartInfo & { readonly kind: "box" })
+  | (DistributionChartInfo & { readonly kind: "violin" })
   | HistogramChartInfo
   | ScatterChartInfo
   | LineChartInfo

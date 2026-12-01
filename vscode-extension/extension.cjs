@@ -1,4 +1,7 @@
 const builtinFunctions = [
+  ["boxSummary", "boxSummary(data)", "Descriptive statistics"],
+  ["plotBox", "plotBox(data, labels, title)", "Charts and output"],
+  ["plotViolin", "plotViolin(data, labels, title, bandwidth)", "Charts and output"],
   ...["kruskalWallis", "friedmanTest", "dunnTest", "friedmanPostHoc"].map(name => [name, `${name}(data, adjustment)`, "Inference"]),
   ["normalQuantile", "normalQuantile(p, mean, sd)", "Probability"],
   ["regressionDiagnostics", "regressionDiagnostics(x, y)", "Regression"],

@@ -385,3 +385,25 @@ comparable distribution shapes. The omnibus test alone does not identify
 which groups differ.
 
 References: [SciPy Kruskal–Wallis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html), [SciPy Friedman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.friedmanchisquare.html), [Siegel–Castellan](https://scikit-posthocs.readthedocs.io/en/latest/generated/scikit_posthocs.posthoc_siegel_friedman.html).
+
+## Box and violin plots
+
+`plotBox(data, labels?, title?)` and `plotViolin(data, labels?, title?, bandwidth?)`
+accept a vector or a matrix with one group per row; unequal group sizes work.
+Labels must match the group count. Empty groups and nonfinite observations
+are rejected. Charts support history, themes, SVG/PNG export; CSV exports
+preserve raw observations as `group,value` rows.
+
+`boxSummary(data)` returns `count`, `q1`, `median`, `q3`, `lowerWhisker`,
+`upperWhisker`, `outliers`. Quartiles use type-7 interpolation; Tukey whiskers
+end at the outermost observations inside 1.5 IQR fences. Violins use Gaussian
+KDE and robust Silverman bandwidth by default, with a positive fallback for
+constant data. Each violin is normalized to equal maximum width; width does
+not encode sample size. KDE tails extend beyond the observed range; interpret
+small or constant samples cautiously. The inner line shows IQR and the dot is
+the median. Set a positive finite bandwidth to adjust smoothing. The terminal
+view lists group summaries.
+
+TypeScript APIs: `boxPlotToSvg(groups, labels?, options?)` and
+`violinPlotToSvg(groups, labels?, options?)`, always with group rows.
+Options accept standard SVG settings and `bandwidth` for violins.

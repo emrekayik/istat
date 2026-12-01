@@ -7,3 +7,4 @@ export * from "./summary";
 export * from "./histogram";
 export * from "./additional";
 export * from "./missing";
+export * from "./box";
