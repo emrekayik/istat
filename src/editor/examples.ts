@@ -241,4 +241,15 @@ disp(model.parameterStatistics);
 disp(model.adjustedR2);
 disp(model.vif);`,
   },
+  {
+    id: "rank-comparisons", title: "Rank tests and post-hoc comparisons",
+    titleTr: "Sıra testleri ve post-hoc karşılaştırmalar", category: "Statistics", categoryTr: "İstatistik",
+    code: `groups = [1 2 3; 4 5 6; 7 8 9];
+disp(kruskalWallis(groups));
+disp(dunnTest(groups, "holm"));
+% Each row is one subject/block, columns are repeated treatments.
+blocks = [1 2 3; 2 4 5; 3 5 6; 4 6 7; 5 7 8; 6 8 9];
+disp(friedmanTest(blocks));
+disp(friedmanPostHoc(blocks, "holm"));`,
+  },
 ];

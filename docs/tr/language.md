@@ -307,3 +307,32 @@ disp(model.vif);
 ```
 
 Formül referansı: [statsmodels OLS sonuçları](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.html).
+
+## Sıra testleri ve post-hoc karşılaştırmalar
+
+`kruskalWallis(groups)` bağımsız grupları karşılaştırır; her satır bir gruptur,
+grup boyları farklı olabilir. `friedmanTest(blocks)` tekrarlı ölçümler içindir:
+her satır bağımsız bir denek/blok, her sütun aynı uygulamadır. En az iki tam
+blok ve üç uygulama gerekir. Her ikisi eşit değerlere ortalama sıra verir,
+eşitlik düzeltmesi uygular; `statistic`, `pValue`, `degreesOfFreedom`,
+`meanRanks`, `tieCorrection` döndürür. Kruskal–Wallis ayrıca `groupSizes`,
+Friedman `blocks`, `treatments`, `kendallsW` döndürür. Sonlu olmayan değerler,
+boş gruplar ve karşılaştırılabilir sıra değişkenliği olmayan veri reddedilir.
+
+`dunnTest(groups, adjustment="holm")` Kruskal–Wallis sonrası eşit değerlere
+göre düzeltilmiş Dunn karşılaştırmalarıdır. `friedmanPostHoc(blocks,
+adjustment="holm")` Siegel–Castellan normal yaklaşımıdır ve blok içi eşit
+değerleri desteklemez; bunları kırmak için veriye yapay gürültü eklemeyin.
+`adjustment` yalnız `"holm"` veya `"bonferroni"` olabilir. Sonuç `method`,
+`adjustment`, `comparisons` içerir. Her karşılaştırma 1 tabanlı `group1`,
+`group2`, mutlak z `statistic`, ham `pValue` ve `adjustedPValue` verir.
+Post-hoc fonksiyonları genel testin anlamlılığını otomatik kontrol etmez.
+
+P-değerleri asimptotiktir; küçük örneklemlerde dikkatle yorumlanmalıdır
+(Kruskal–Wallis için grup başına en az 5 gözlem, Friedman yaklaşımı için 10'dan
+fazla blok ve 6'dan fazla uygulama yaygın rehberlerdir). Gruplar bağımsız,
+Friedman blokları kendi aralarında bağımsız olmalıdır. Konum/medyan farkı
+yorumu benzer dağılım şekilleri gerektirir; genel test hangi grubun farklı
+olduğunu tek başına göstermez.
+
+References: [SciPy Kruskal–Wallis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html), [SciPy Friedman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.friedmanchisquare.html), [Siegel–Castellan](https://scikit-posthocs.readthedocs.io/en/latest/generated/scikit_posthocs.posthoc_siegel_friedman.html).

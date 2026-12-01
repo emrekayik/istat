@@ -1,4 +1,5 @@
 const builtinFunctions = [
+  ...["kruskalWallis", "friedmanTest", "dunnTest", "friedmanPostHoc"].map(name => [name, `${name}(data, adjustment)`, "Inference"]),
   ["normalQuantile", "normalQuantile(p, mean, sd)", "Probability"],
   ["regressionDiagnostics", "regressionDiagnostics(x, y)", "Regression"],
   ["plotResiduals", "plotResiduals(x, y, title)", "Charts and output"],

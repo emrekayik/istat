@@ -316,3 +316,31 @@ disp(model.vif);
 ```
 
 Formula reference: [statsmodels OLS results](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.html).
+
+## Rank tests and post-hoc comparisons
+
+`kruskalWallis(groups)` compares independent samples: rows are groups and may
+have unequal lengths. `friedmanTest(blocks)` compares repeated treatments:
+rows are independent subjects/blocks and columns are the same treatments.
+At least two complete blocks and three treatments are required. Both use
+average tied ranks and tie correction, returning `statistic`, `pValue`,
+`degreesOfFreedom`, `meanRanks`, `tieCorrection`. Kruskal–Wallis adds
+`groupSizes`; Friedman adds `blocks`, `treatments`, `kendallsW`. Nonfinite
+observations, empty groups and absence of rank variation are rejected.
+
+`dunnTest(groups, adjustment="holm")` performs tie-corrected Dunn all-pairs
+comparisons after Kruskal–Wallis. `friedmanPostHoc(blocks, adjustment="holm")`
+uses the Siegel–Castellan normal approximation and rejects within-block ties;
+do not jitter measurements to bypass this restriction. Adjustment supports
+`"holm"` or `"bonferroni"`. Results contain `method`, `adjustment`, `comparisons`;
+each comparison has one-based `group1`/`group2`, absolute z `statistic`, raw
+`pValue` and `adjustedPValue`. Post-hoc functions do not gate on the omnibus test.
+
+P-values are asymptotic; small samples need caution (common guidelines are
+at least 5 observations per Kruskal–Wallis group, and more than 10 blocks and
+6 treatments for the Friedman chi-square approximation). Groups, or blocks
+for Friedman, must be independent. A location/median interpretation requires
+comparable distribution shapes. The omnibus test alone does not identify
+which groups differ.
+
+References: [SciPy Kruskal–Wallis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html), [SciPy Friedman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.friedmanchisquare.html), [Siegel–Castellan](https://scikit-posthocs.readthedocs.io/en/latest/generated/scikit_posthocs.posthoc_siegel_friedman.html).

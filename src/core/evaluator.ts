@@ -296,6 +296,10 @@ export class Environment {
       this.registerChart({ kind: "scatter", points, title, xLabel: "Theoretical normal quantile", yLabel: "Sample quantile", svg });
       return svg;
     });
+    this.registerFunction("kruskalWallis", groups => istat.kruskalWallis(groups));
+    this.registerFunction("friedmanTest", blocks => istat.friedmanTest(blocks));
+    this.registerFunction("dunnTest", (groups, adjustment = "holm") => istat.dunnTest(groups, adjustment));
+    this.registerFunction("friedmanPostHoc", (blocks, adjustment = "holm") => istat.friedmanPostHoc(blocks, adjustment));
     this.registerFunction("bootstrapCI", (data, statistic = istat.mean, resamples = 2000, level = 0.95, seed?, method = "percentile") => {
       if (typeof statistic !== "function") throw new TypeError("bootstrapCI: statistic must be a function");
       return istat.bootstrapCI(toArray(data), (sample) => this.call(() => statistic(sample)), {

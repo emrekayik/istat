@@ -110,3 +110,5 @@ export function welchTTest(x: Data, y: Data, level = 0.95): TTestResult {
   return { statistic, degreesOfFreedom: df, pValue: 2 * tail(Math.abs(statistic), df), estimate, nullValue: 0,
     confidenceInterval: interval(estimate, se, df, level) };
 }
+
+export * from "./inference/ranks";
