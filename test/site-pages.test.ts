@@ -39,7 +39,7 @@ test("both site pages keep a working playground and resolve assets under a proje
 // This exercises dynamic Ace URLs, data loading, script execution and REPL state.
 async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
-    value = ""; textContent = ""; innerHTML = ""; disabled = false;
+    value = ""; textContent = ""; innerHTML = ""; disabled = false; hidden = false;
     dataset: Record<string, string> = {};
     styles = new Map<string, string>();
     style = { setProperty: (name: string, value: string) => this.styles.set(name, value) };
@@ -143,6 +143,13 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   expect(inferenceOutput).toContain("0.1");
   expect(nodes.get("chart-title")!.textContent).toBe("Normal Q-Q plot");
   expect(nodes.get("chart-svg")!.innerHTML).toContain("Theoretical normal quantile");
+  expect(nodes.get("output")!.hidden).toBe(true);
+  await nodes.get("console-view")!.fire("click");
+  expect(nodes.get("output")!.hidden).toBe(false);
+  expect(nodes.get("chart-panel")!.hidden).toBe(true);
+  await nodes.get("chart-toggle")!.fire("click");
+  expect(nodes.get("output")!.hidden).toBe(true);
+  expect(nodes.get("chart-panel")!.hidden).toBe(false);
   // Isolate the following chart-history checks from this regression chart.
   await nodes.get("chart-clear")!.fire("click");
   code = 'first = plotLine([1 2], [3 4], "Trend"); bar(["A" "B"], [5 6], "Counts");';

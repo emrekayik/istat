@@ -1701,7 +1701,7 @@ body[data-page="playground"] .site-nav [aria-current="page"] { color: var(--text
 .chart-svg circle:hover, .chart-svg circle:focus, .chart-svg rect:hover, .chart-svg rect:focus { filter: brightness(1.25); outline: none; stroke: #5eead4; stroke-width: 2px; }
 .chart-info { flex: none; margin: 0; font-size: 10px; color: var(--faint); }
 .console-section:has(.chart-panel:not([hidden])) { flex-basis: 420px; }
-.console-section:has(.chart-panel:not([hidden])) .output { flex: 0 0 52px; }
+.console-section .output[hidden] { display: none; }
 .console-section:has(.chart-panel:not([hidden])) .chart-panel { flex: 1; max-height: none; }
 body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { flex-basis: 55%; min-height: 260px; }
 .chart-panel.is-expanded {
@@ -1719,4 +1719,19 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
   .chart-panel.is-expanded { inset: 6px; padding: 10px; }
   .chart-title { max-width: 120px; }
   .chart-tools { gap: 8px; }
+}
+
+/* Output and charts share a view switch, keeping each view readable. */
+.console-heading, .repl-form { flex-shrink: 0; }
+.console-section > .output { min-height: 0; }
+.console-section > .chart-panel:not(.is-expanded) { overflow: hidden; min-height: 0; }
+.console-section .repl-form input { min-width: 0; }
+.console-view-button { padding: 6px 10px; border-radius: 6px; }
+.console-view-button[aria-pressed="true"] { background: rgb(139 124 255 / 16%); color: var(--text-soft); }
+.console-actions { align-items: center; gap: 6px; }
+@media (max-width: 640px) {
+  .console-heading { gap: 6px; padding-inline: 10px; }
+  .console-heading > div:first-child { display: none; }
+  .console-actions { width: 100%; }
+  #clear-output { margin-left: auto; }
 }

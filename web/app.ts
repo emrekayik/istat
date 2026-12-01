@@ -268,6 +268,7 @@ function loadExample(id: string): void {
 }
 
 function runScript(): void {
+  chartViewer.showConsole();
   if (runButton.disabled) return;
   const code = editor.getValue();
   if (!code.trim()) {
@@ -322,6 +323,7 @@ function runScript(): void {
 }
 
 function runRepl(code: string): void {
+  chartViewer.showConsole();
   try {
     let lines: string[];
 

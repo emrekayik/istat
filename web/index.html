@@ -179,7 +179,8 @@
                     <h3 data-i18n="studio.consoleTitle">Output</h3>
                   </div>
                   <div class="console-actions">
-                    <button id="chart-toggle" class="text-button" type="button" hidden data-i18n="studio.showChart">Chart</button>
+                    <button id="console-view" class="text-button console-view-button" type="button" aria-controls="output" aria-pressed="true" data-i18n="studio.consoleTitle">Output</button>
+                    <button id="chart-toggle" class="text-button console-view-button" type="button" aria-controls="chart-panel" aria-pressed="false" hidden data-i18n="studio.showChart">Chart</button>
                     <button id="clear-output" class="text-button" type="button" data-i18n="studio.clear">Clear</button>
                   </div>
                 </div>
