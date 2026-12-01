@@ -175,3 +175,22 @@ preview displays only the first eight.
 Summaries show used rows, mean, median, standard deviation, minimum and maximum.
 Charts enter the existing history and support SVG/PNG/CSV downloads. Analysis
 does not modify the open script. Files remain in the browser.
+
+## Web playground appearance and history settings
+
+Open **Appearance & history** above the editor to select light, dark or system
+theme, a 10–24 px font size and line wrapping. Theme applies to the analysis
+workspace, editor and chart view; the chart toolbar can override chart theme.
+System mode follows operating-system appearance changes. Font size applies
+to the editor and REPL; wrapping applies to the editor and console output.
+Preferences are shared between the home playground and full playground in
+the same browser, and restored after reload.
+
+**Save command history** stores the last 200 commands locally, omitting
+consecutive duplicates. Up/Down navigate history and preserve unfinished
+input. Disabling persistence clears stored commands while keeping in-session
+navigation available. **Clear history** clears both memory and stored commands.
+Only command text is saved: restoring history never executes code or restores
+variables. Retention is limited to 10,000 characters per command and 200,000
+characters in total. If browser storage is blocked, settings and history remain
+usable for the current session.

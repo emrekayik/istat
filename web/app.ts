@@ -1,3 +1,4 @@
+import { readPreferences, savePreferences, ReplHistory } from "./preferences";
 import type { EditorExample } from "../src/editor/examples";
 import { configureRuntime } from "../src/core/runtime";
 import {
@@ -23,6 +24,7 @@ interface EditorAdapter {
   focus(): void;
   insertText(text: string): void;
   resize(): void;
+  setAppearance(settings: { theme: "light" | "dark"; fontSize: number; wrap: boolean }): void;
 }
 
 type Environment = ReturnType<typeof createEnvironment>;
@@ -55,8 +57,8 @@ let chartViewer: ReturnType<typeof setupChartPanel>;
 let statusKey = "status.ready";
 let statusKind: StatusKind = "ready";
 let replEnvironment = createEnvironment();
-const replHistory: string[] = [];
-let replHistoryIndex = 0;
+let preferences = readPreferences();
+const replHistory = new ReplHistory(undefined, preferences.saveHistory);
 const loadedScripts = new Map<string, Promise<void>>();
 let refreshWorkspace: (() => void) | undefined;
 
@@ -389,6 +391,7 @@ async function createEditor(): Promise<EditorAdapter> {
     await loadScript("./assets/ace/ace.js");
     await loadScript("./assets/ace/mode-matlab.js");
     await loadScript("./assets/ace/theme-tomorrow_night.js");
+    await loadScript("./assets/ace/theme-tomorrow.js");
 
     const ace = (window as unknown as {
       ace?: {
@@ -423,6 +426,10 @@ async function createEditor(): Promise<EditorAdapter> {
       focus: () => instance.focus(),
       insertText: (text) => instance.insert(text),
       resize: () => instance.resize(),
+      setAppearance: settings => instance.setOptions({
+        theme: settings.theme === "light" ? "ace/theme/tomorrow" : "ace/theme/tomorrow_night",
+        fontSize: `${settings.fontSize}px`, wrap: settings.wrap,
+      }),
     };
   } catch (error) {
     console.warn(error);
@@ -446,6 +453,10 @@ async function createEditor(): Promise<EditorAdapter> {
         textarea.dispatchEvent(new Event("input"));
       },
       resize: () => {},
+      setAppearance: settings => {
+        textarea.style.fontSize = `${settings.fontSize}px`;
+        textarea.wrap = settings.wrap ? "soft" : "off";
+      },
     };
   }
 }
@@ -509,27 +520,59 @@ function setupRepl(): void {
     const code = replInput.value.trim();
     if (!code) return;
     replInput.value = "";
-    replHistory.push(code);
-    replHistoryIndex = replHistory.length;
+    replHistory.add(code);
     appendOutput(`iStat ❯ ${code}`);
     runRepl(code);
     replInput.focus();
   });
 
   replInput.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowUp" && replHistoryIndex > 0) {
+    if (event.key === "ArrowUp") {
       event.preventDefault();
-      replHistoryIndex -= 1;
-      replInput.value = replHistory[replHistoryIndex] ?? "";
-    } else if (
-      event.key === "ArrowDown" &&
-      replHistoryIndex < replHistory.length
-    ) {
+      replInput.value = replHistory.previous(replInput.value);
+    } else if (event.key === "ArrowDown") {
       event.preventDefault();
-      replHistoryIndex += 1;
-      replInput.value = replHistory[replHistoryIndex] ?? "";
+      replInput.value = replHistory.next(replInput.value);
     }
   });
+}
+
+function setupPreferences(): void {
+  const area = document.querySelector<HTMLElement>(".studio")!;
+  const theme = mustGet<HTMLSelectElement>("preference-theme");
+  const size = mustGet<HTMLInputElement>("preference-font-size");
+  const wrap = mustGet<HTMLInputElement>("preference-wrap");
+  const history = mustGet<HTMLInputElement>("preference-history");
+  const media = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : undefined;
+  theme.value = preferences.theme;
+  size.value = String(preferences.fontSize);
+  wrap.checked = preferences.wrap;
+  history.checked = preferences.saveHistory;
+  function apply(): void {
+    const resolved = preferences.theme === "system" ? (media?.matches === false ? "light" : "dark") : preferences.theme;
+    area.dataset.theme = resolved;
+    area.dataset.wrap = String(preferences.wrap);
+    area.style.setProperty("--console-font-size", `${preferences.fontSize}px`);
+    editor.setAppearance({ ...preferences, theme: resolved });
+    chartViewer.setTheme(resolved);
+    editor.resize();
+  }
+  const change = () => {
+    const fontSize = Math.max(10, Math.min(24, Math.round(Number(size.value) || 13)));
+    const selected = theme.value;
+    preferences = { theme: selected === "light" || selected === "dark" ? selected : "system", fontSize, wrap: wrap.checked, saveHistory: history.checked };
+    size.value = String(fontSize);
+    savePreferences(preferences);
+    replHistory.setPersistence(preferences.saveHistory);
+    apply();
+  };
+  for (const input of [theme, size, wrap, history]) input.addEventListener("change", change);
+  media?.addEventListener("change", () => { if (preferences.theme === "system") apply(); });
+  mustGet("history-clear").addEventListener("click", () => {
+    replHistory.clear();
+    mustGet("preferences-message").textContent = t("preferences.historyCleared");
+  });
+  apply();
 }
 
 function setupDocs(): void {
@@ -684,6 +727,7 @@ async function init(): Promise<void> {
   const editorPromise = createEditor();
   const dataPromise = loadSiteData();
   editor = await editorPromise;
+  setupPreferences();
   editor.onChange(() => setStatus("status.edited"));
   await dataPromise;
 

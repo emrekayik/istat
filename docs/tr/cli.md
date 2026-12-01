@@ -154,3 +154,22 @@ sırasıyla ilk sütun X, ikincisi Y'dir ve eksik çiftler birlikte atlanır.
 Özetler kullanılan satır sayısı, ortalama, medyan, standart sapma, minimum ve
 maksimumu verir. Grafikler mevcut grafik geçmişine eklenir ve SVG/PNG/CSV olarak
 indirilebilir. Analiz açık kod dosyasını değiştirmez. Dosyalar tarayıcıda kalır.
+
+## Web playground görünüm ve geçmiş ayarları
+
+Editörün üstündeki **Görünüm ve geçmiş** bölümünden açık, koyu veya sistem
+temasını, 10–24 px yazı boyutunu ve satır kaydırmayı seçin. Tema analiz çalışma
+alanına, editöre ve grafik görünümüne uygulanır; grafik araç çubuğundan tema
+ayrıca değiştirilebilir. Sistem seçeneği işletim sistemindeki tema değişimini
+izler. Yazı boyutu editör ve REPL'e, satır kaydırma editör ve konsol çıktısına
+uygulanır. Tercihler aynı tarayıcıdaki ana sayfa ve tam playground arasında
+paylaşılır ve yenilemeden sonra geri yüklenir.
+
+**Komut geçmişini kaydet** son 200 komutu yerel tarayıcı depolamasında tutar;
+art arda aynı komutlar tekrarlanmaz. Yukarı/aşağı oklar geçmişte gezinir ve
+yarım yazılan komutu korur. Geçmişi kapatmak depolanmış komutları temizler;
+oturum içi gezinme çalışmaya devam eder. **Geçmişi temizle** hem oturumdaki hem
+depodaki geçmişi siler. Yalnız komut metinleri saklanır; geçmişin geri yüklenmesi
+kod çalıştırmaz veya değişkenleri geri getirmez. Tek komut için 10.000, toplam
+için 200.000 karakter depolama sınırı uygulanır. Tarayıcı depolamayı engellerse
+ayarlar ve geçmiş mevcut oturumda kullanılabilir.

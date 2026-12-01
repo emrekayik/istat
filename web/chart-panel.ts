@@ -100,6 +100,7 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   function clear(): void { history.clear(); currentSvg = ""; canvas.replaceChildren(); render(); }
   get("chart-clear").addEventListener("click", clear);
   return {
+    setTheme(value: "light" | "dark") { theme.value = value; render(); },
     showConsole() { panel.hidden = true; setExpanded(false); label(); },
     add(charts: readonly ChartInfo[]) {
       if (!charts.length) return;

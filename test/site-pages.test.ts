@@ -39,7 +39,7 @@ test("both site pages keep a working playground and resolve assets under a proje
 // This exercises dynamic Ace URLs, data loading, script execution and REPL state.
 async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
-    value = ""; textContent = ""; innerHTML = ""; disabled = false; hidden = false;
+    value = ""; textContent = ""; innerHTML = ""; disabled = false; hidden = false; checked = false;
     dataset: Record<string, string> = {};
     styles = new Map<string, string>();
     style = { setProperty: (name: string, value: string) => this.styles.set(name, value) };
@@ -68,7 +68,12 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   let code = "";
   const changes: Function[] = [];
   const downloaded: Blob[] = [];
-  const stored = new Map<string, string>();
+  const stored = new Map<string, string>([
+    ["istat-preferences-v1", JSON.stringify({theme:"dark",fontSize:16,wrap:true,saveHistory:true})],
+    ["istat-repl-history-v1", JSON.stringify(["6*7"])],
+  ]);
+  const editorOptions = new Map<string, unknown>();
+  const media = { matches: false, listener: () => {}, addEventListener: (_: string, fn: () => void) => { media.listener = fn; } };
   class BrowserURL extends URL {
     static override createObjectURL(blob: Blob) { downloaded.push(blob); return "blob:test"; }
     static override revokeObjectURL() {}
@@ -91,10 +96,11 @@ async function checkBrowserApp(html: string, pageUrl: string) {
       } },
     },
     window: {
-      location: new URL(pageUrl), addEventListener() {}, setTimeout, scrollY: 0,
+      location: new URL(pageUrl), addEventListener() {}, setTimeout, scrollY: 0, matchMedia: () => media,
       ace: { config: { set() {} }, edit: () => ({
         getValue: () => code, setValue: (value: string) => { code = value; changes.forEach((fn) => fn()); },
         insert: (value: string) => { code += value; changes.forEach((fn) => fn()); }, resize() {},
+        setOptions: (options: Record<string,unknown>) => Object.entries(options).forEach(([key,value])=>editorOptions.set(key,value)),
         session: { on: (_: string, fn: Function) => changes.push(fn) }, commands: { addCommand() {} }, focus() {},
       }) },
     },
@@ -109,9 +115,34 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   runInNewContext(await Bun.file("dist/site/assets/app.js").text(), context);
   for (let attempts = 0; !code && !failures.length && attempts < 100; attempts++) await Bun.sleep(5);
   expect(failures).toEqual([]);
-  expect(scripts).toHaveLength(3);
+  expect(scripts).toHaveLength(4);
   for (const path of scripts) expect(await Bun.file(localAsset(path)).exists()).toBe(true);
   expect(nodes.get("docs-content")!.innerHTML.length).toBeGreaterThan(0);
+
+  expect(nodes.has("preference-theme")).toBe(true);
+  expect(editorOptions.get("fontSize")).toBe("16px");
+  nodes.get("preference-theme")!.value = "light";
+  await nodes.get("preference-theme")!.fire("change");
+  expect(selectors.get(".studio")!.dataset.theme).toBe("light");
+  expect(editorOptions.get("theme")).toBe("ace/theme/tomorrow");
+  nodes.get("preference-font-size")!.value = "18";
+  await nodes.get("preference-font-size")!.fire("change");
+  expect(editorOptions.get("fontSize")).toBe("18px");
+  expect(stored.get("istat-preferences-v1")).toContain('"fontSize":18');
+  await nodes.get("repl-input")!.fire("keydown", {key:"ArrowUp",preventDefault(){}});
+  expect(nodes.get("repl-input")!.value).toBe("6*7");
+  await nodes.get("history-clear")!.fire("click");
+  expect(stored.get("istat-repl-history-v1")).toBe("[]");
+  nodes.get("preference-wrap")!.checked = false;
+  await nodes.get("preference-wrap")!.fire("change");
+  expect(editorOptions.get("wrap")).toBe(false);
+  expect(selectors.get(".studio")!.dataset.wrap).toBe("false");
+  nodes.get("preference-theme")!.value = "system";
+  await nodes.get("preference-theme")!.fire("change");
+  expect(selectors.get(".studio")!.dataset.theme).toBe("light");
+  media.matches = true; media.listener();
+  expect(selectors.get(".studio")!.dataset.theme).toBe("dark");
+
   code = "mean([2 4 6])";
   nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);
@@ -121,6 +152,11 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  expect(JSON.parse(stored.get("istat-repl-history-v1")!)).toContain("x+1");
+  nodes.get("preference-history")!.checked = false;
+  await nodes.get("preference-history")!.fire("change");
+  expect(stored.get("istat-repl-history-v1")).toBe("[]");
+
   code = "x+2";
   await nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);

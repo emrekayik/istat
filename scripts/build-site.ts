@@ -158,6 +158,7 @@ for (const file of [
   "ace.js",
   "mode-matlab.js",
   "theme-tomorrow_night.js",
+  "theme-tomorrow.js",
 ]) {
   cpSync(join(aceDirectory, file), join(aceOutput, file));
 }

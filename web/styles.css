@@ -1747,3 +1747,56 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .analysis-columns input { flex: none; accent-color: var(--accent); }
 .analysis-columns label:has(input:disabled) { opacity: .45; }
 .analysis-result { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.7 var(--mono); color: var(--text-soft); max-height: 280px; overflow: auto; }
+
+/* Preferences apply to the analysis workspace, independently of the landing page. */
+.studio-preferences { flex: none; border-bottom: 1px solid var(--line); background: var(--panel-3); color: var(--text-soft); }
+.studio-preferences summary { cursor: pointer; padding: 8px 15px; font-size: 11px; }
+.preference-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 6px 15px 12px; }
+.preference-fields label { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+.preference-fields select { font-size: 11px; padding-block: 5px; }
+.preference-fields input[type="number"] { width: 58px; padding: 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--text); }
+.preference-fields input[type="checkbox"] { accent-color: var(--accent); }
+#preferences-message { margin: 0; padding: 0 15px; font-size: 11px; color: var(--muted); }
+#preferences-message:empty { display: none; }
+.studio .output, .studio .repl-form input, .studio .repl-prompt { font-size: var(--console-font-size, 13px); }
+.studio[data-wrap="false"] .output { white-space: pre; overflow-wrap: normal; }
+.studio[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --bg-soft: #eef1f7;
+  --panel: #ffffff;
+  --panel-2: #f0f2f9;
+  --panel-3: #f6f7fb;
+  --line: #d7deeb;
+  --line-strong: #b2bfd6;
+  --text: #172238;
+  --text-soft: #334155;
+  --muted: #52627d;
+  --faint: #63728b;
+  --accent: #6548cd;
+  --accent-strong: #5436bb;
+  --teal: #087e70;
+  --danger: #b42346;
+  --success: #12704e;
+  color: var(--text);
+  background: var(--bg);
+}
+.studio[data-theme="light"] :is(.coding-panel, .docs-panel, .editor-wrap, .console-section, .chart-panel, .workspace-explorer, .editor-fallback) { background: var(--panel); color: var(--text); }
+.studio[data-theme="light"] :is(.studio-toolbar, .editor-statusbar, .repl-form, .docs-toolbar, .docs-toc, .docs-note, .workspace-tabs) { background: var(--panel-3); color: var(--text); }
+.studio[data-theme="light"] :is(.output, .docs-content, .repl-form input, .editor-fallback) { color: var(--text); }
+.studio[data-theme="light"] .repl-form input { background: var(--panel); }
+.studio[data-theme="light"] :is(.text-button, .repl-prompt, .docs-content a, .docs-content th) { color: var(--accent-strong); }
+.studio[data-theme="light"] :is(.workspace-file-name:hover, .workspace-file-name[aria-current="true"], .workspace-tab[aria-selected="true"], .workspace-icon:hover) { background: var(--panel-2); color: var(--text); }
+.studio[data-theme="light"] .workspace-button { background: #eee9fd; border-color: #c9bcef; color: #50349d; }
+.studio[data-theme="light"] .workspace-button.secondary { background: transparent; border-color: var(--line); color: var(--muted); }
+.studio[data-theme="light"] .docs-content :is(h1,h2,h3,h4) { color: var(--text); }
+.studio[data-theme="light"] .docs-content code { background: #eee9fd; color: #50349d; }
+.studio[data-theme="light"] .docs-content pre { background: var(--panel-3); }
+.studio[data-theme="light"] .docs-content pre code { background: none; color: var(--text-soft); }
+.studio[data-theme="light"] .chart-panel.is-expanded { background: var(--panel); }
+.studio[data-theme="light"] .status-pill[data-kind="error"] { border-color: #e2a4b1; }
+.studio[data-theme="light"] .status-pill[data-kind="success"] { border-color: #9ecbb8; }
+@media (max-width: 640px) {
+  .preference-fields { gap: 10px; }
+  .preference-fields label { flex-wrap: wrap; }
+}
