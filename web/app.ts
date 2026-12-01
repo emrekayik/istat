@@ -126,6 +126,9 @@ function applyTranslations(): void {
     element.placeholder = t(element.dataset.i18nPlaceholder!);
   }
 
+  for (const element of document.querySelectorAll<HTMLElement>("[data-i18n-aria-label]")) {
+    element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel!));
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-lang]"
   )) {
@@ -412,6 +415,9 @@ async function createEditor(): Promise<EditorAdapter> {
       wrap: true,
     });
 
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => instance.resize(true)).observe(mustGet("editor"));
+    }
     instance.commands.addCommand({
       name: "runIstatCode",
       bindKey: { mac: "Command-Enter", win: "Ctrl-Enter" },
@@ -425,7 +431,7 @@ async function createEditor(): Promise<EditorAdapter> {
       onChange: (listener) => instance.session.on("change", listener),
       focus: () => instance.focus(),
       insertText: (text) => instance.insert(text),
-      resize: () => instance.resize(),
+      resize: () => instance.resize(true),
       setAppearance: settings => instance.setOptions({
         theme: settings.theme === "light" ? "ace/theme/tomorrow" : "ace/theme/tomorrow_night",
         fontSize: `${settings.fontSize}px`, wrap: settings.wrap,

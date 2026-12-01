@@ -29,6 +29,27 @@ export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => stri
   const preview = get("workspace-preview");
   const dataInput = get<HTMLInputElement>("workspace-data-input");
   const codeInput = get<HTMLInputElement>("workspace-code-input");
+  const tools = get<HTMLDetailsElement>("workspace-tools");
+  for (const id of ["workspace-docs-toggle", "workspace-fullscreen", "reset-button"]) {
+    get(id).addEventListener("click", () => { tools.open = false; });
+  }
+  const explorerToggle = get<HTMLButtonElement>("workspace-explorer-toggle");
+  const narrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 760px)") : undefined;
+  function showExplorer(show: boolean): void {
+    document.body.classList.toggle("workspace-explorer-hidden", !show);
+    document.body.classList.toggle("workspace-explorer-open", show);
+    explorerToggle.setAttribute("aria-expanded", String(show));
+    editor.resize();
+  }
+  explorerToggle.addEventListener("click", () => showExplorer(document.body.classList.contains("workspace-explorer-hidden")));
+  get("workspace-explorer-close").addEventListener("click", () => { showExplorer(false); explorerToggle.focus(); });
+  get("workspace-explorer-scrim").addEventListener("click", () => showExplorer(false));
+  narrow?.addEventListener("change", () => showExplorer(!narrow.matches));
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape") tools.open = false;
+    if (event.key === "Escape" && narrow?.matches) { showExplorer(false); explorerToggle.focus(); }
+  });
+  showExplorer(!narrow?.matches);
   const analysis = get("workspace-analysis");
   const analysisColumns = get("workspace-analysis-columns");
   const analysisAction = get<HTMLSelectElement>("workspace-analysis-action");

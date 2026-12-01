@@ -194,3 +194,8 @@ Only command text is saved: restoring history never executes code or restores
 variables. Retention is limited to 10,000 characters per command and 200,000
 characters in total. If browser storage is blocked, settings and history remain
 usable for the current session.
+
+The playground's **Files** button opens/closes the explorer. At phone widths it
+starts closed and opens as a drawer; close it with ×, the backdrop or Escape.
+The **Tools** menu contains Reference, Full screen and Reset. Chart previews
+adapt to the panel size; SVG/PNG downloads retain the standard export size.

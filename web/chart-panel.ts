@@ -49,7 +49,10 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
     if (!chart) { panel.hidden = true; setExpanded(false); label(); return; }
     title.textContent = chart.title || t(`chart.kind.${chart.kind}`);
     currentSvg = renderChart(chart, { theme: theme.value === "light" ? "light" : "dark", grid: grid.checked });
-    canvas.innerHTML = currentSvg;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    canvas.innerHTML = width >= 240 && height >= 160
+      ? renderChart(chart, { theme: theme.value === "light" ? "light" : "dark", grid: grid.checked, width, height })
+      : currentSvg;
     canvas.dataset.theme = theme.value;
     canvas.style.setProperty("--chart-zoom", String(zoom));
     zoomReset.textContent = `${Math.round(zoom * 100)}%`;
@@ -57,6 +60,9 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
     info.textContent = `${history.index + 1} / ${history.charts.length} · ${count} ${t(chart.kind === "histogram" ? "chart.bins" : "chart.points")} · ${t("chart.tooltipHint")}`;
     expand.textContent = t(expanded ? "chart.collapse" : "chart.expand");
     label();
+  }
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => { if (history.current && !panel.hidden) render(); }).observe(canvas);
   }
   const move = (index: number) => { history.select(index); zoom = 1; render(); };
   previous.addEventListener("click", () => move(history.index - 1));

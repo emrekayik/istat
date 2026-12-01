@@ -118,8 +118,9 @@ const playgroundHtml = await new HTMLRewriter()
     element.prepend('<div id="workspace-tabs" class="workspace-tabs" role="tablist" aria-label="Open scripts"></div>', { html: true });
   } })
   .on(".studio-actions", { element(element) {
-    element.prepend('<button id="workspace-save" class="text-button" type="button" data-i18n="workspace.save">Save code</button><button id="workspace-docs-toggle" class="text-button" type="button" aria-expanded="false" data-i18n="workspace.docs">Reference</button><button id="workspace-fullscreen" class="text-button" type="button" data-i18n="workspace.fullscreen">Full screen</button>', { html: true });
+    element.prepend('<button id="workspace-explorer-toggle" class="text-button" type="button" aria-controls="workspace-explorer" aria-expanded="true" data-i18n="workspace.files">Files</button><button id="workspace-save" class="text-button" type="button" data-i18n="workspace.save">Save code</button><details id="workspace-tools" class="workspace-tools"><summary data-i18n="workspace.tools">Tools</summary><div class="workspace-tools-menu"><button id="workspace-docs-toggle" class="text-button" type="button" aria-expanded="false" data-i18n="workspace.docs">Reference</button><button id="workspace-fullscreen" class="text-button" type="button" data-i18n="workspace.fullscreen">Full screen</button><button id="reset-button" class="text-button" type="button" data-i18n="studio.reset">Reset</button></div></details>', { html: true });
   } })
+  .on("#reset-button", { element(element) { element.remove(); } })
   .on(".docs-toolbar", { element(element) {
     element.append('<button id="workspace-docs-close" class="workspace-icon" type="button" aria-label="Close reference">×</button>', { html: true });
   } })

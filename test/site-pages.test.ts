@@ -39,6 +39,7 @@ test("both site pages keep a working playground and resolve assets under a proje
 // This exercises dynamic Ace URLs, data loading, script execution and REPL state.
 async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
+    clientWidth = 640; clientHeight = 178;
     value = ""; textContent = ""; innerHTML = ""; disabled = false; hidden = false; checked = false;
     dataset: Record<string, string> = {};
     styles = new Map<string, string>();
@@ -49,6 +50,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
     classes = new Set<string>();
     classList = {
       toggle: (name: string, force?: boolean) => { const value = force ?? !this.classes.has(name); if (value) this.classes.add(name); else this.classes.delete(name); return value; },
+      contains: (name: string) => this.classes.has(name),
       add: (name: string) => this.classes.add(name), remove: (name: string) => this.classes.delete(name),
     };
     addEventListener(name: string, fn: Function) { this.listeners.set(name, [...(this.listeners.get(name) ?? []), fn]); }
@@ -96,7 +98,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
       } },
     },
     window: {
-      location: new URL(pageUrl), addEventListener() {}, setTimeout, scrollY: 0, matchMedia: () => media,
+      location: new URL(pageUrl), addEventListener() {}, setTimeout, scrollY: 0, matchMedia: (query: string) => query.includes("prefers-color-scheme") ? media : {matches:false,addEventListener(){}},
       ace: { config: { set() {} }, edit: () => ({
         getValue: () => code, setValue: (value: string) => { code = value; changes.forEach((fn) => fn()); },
         insert: (value: string) => { code += value; changes.forEach((fn) => fn()); }, resize() {},
@@ -169,6 +171,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   await nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent.slice(beforeConsole)).not.toContain("Undefined variable");
   expect(nodes.get("chart-title")!.textContent).toBe("Sample distribution");
+  expect(nodes.get("chart-svg")!.innerHTML).toContain('viewBox="0 0 640 178"');
   code = 'disp(anova([1 2 3; 4 5 6; 7 8 9]).statistic); disp(chiSquareTest([10 10]).pValue); disp(mannWhitneyU([1 2 3], [4 5 6]).pValue); disp(bootstrapCI([1 2 4 8], median, 100, 0.95, 42).estimate); plotResiduals([1 2 3 4], [1 3 2 5]); plotQQ([1 2 4]);';
   const beforeInference = nodes.get("output")!.textContent.length;
   await nodes.get("run-button")!.fire("click");
@@ -213,6 +216,16 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   await Bun.sleep(10);
   expect(nodes.get("chart-title")!.textContent).toBe("Trend");
   if (body.dataset.page === "playground") {
+    expect(nodes.has("workspace-explorer-toggle")).toBe(true);
+    expect(nodes.has("workspace-tools")).toBe(true);
+    await nodes.get("workspace-explorer-toggle")!.fire("click");
+    expect(body.classes.has("workspace-explorer-hidden")).toBe(true);
+    await nodes.get("workspace-explorer-toggle")!.fire("click");
+    expect(body.classes.has("workspace-explorer-hidden")).toBe(false);
+    await nodes.get("workspace-explorer-close")!.fire("click");
+    expect(body.classes.has("workspace-explorer-hidden")).toBe(true);
+    await nodes.get("workspace-explorer-toggle")!.fire("click");
+
     nodes.get("workspace-data-input")!.files = [new File(["score\n10\n20\n"], "scores.csv")];
     await nodes.get("workspace-data-input")!.fire("change");
     code = 'rows = readData("scores.csv"); mean(column(rows, "score"))';

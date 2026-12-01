@@ -1,6 +1,7 @@
-<aside class="workspace-explorer" aria-label="Workspace files">
+<aside id="workspace-explorer" class="workspace-explorer" aria-label="Workspace files">
   <div class="workspace-explorer-heading">
     <h1 data-i18n="workspace.explorer">Explorer</h1>
+    <button id="workspace-explorer-close" type="button" class="workspace-icon explorer-close" aria-label="Close files" data-i18n-aria-label="workspace.closeFiles">×</button>
     <button id="workspace-new" type="button" class="workspace-icon" title="New script" data-i18n="workspace.new">+ New</button>
   </div>
   <div class="workspace-imports">
@@ -40,3 +41,5 @@
     <p id="workspace-message" role="status"></p>
   </div>
 </aside>
+
+<button id="workspace-explorer-scrim" class="workspace-explorer-scrim" type="button" tabindex="-1" aria-hidden="true"></button>

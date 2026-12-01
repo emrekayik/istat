@@ -173,3 +173,9 @@ depodaki geçmişi siler. Yalnız komut metinleri saklanır; geçmişin geri yü
 kod çalıştırmaz veya değişkenleri geri getirmez. Tek komut için 10.000, toplam
 için 200.000 karakter depolama sınırı uygulanır. Tarayıcı depolamayı engellerse
 ayarlar ve geçmiş mevcut oturumda kullanılabilir.
+
+Playground'daki **Dosyalar** düğmesi gezgini açar/kapatır. Telefon genişliğinde
+gezgin başlangıçta kapalıdır ve çekmece olarak açılır; ×, dış alana tıklama
+veya Escape ile kapatılabilir. **Araçlar** menüsü Referans, Tam ekran ve Sıfırla
+komutlarını içerir. Grafik önizlemesi panelin boyutuna uyum sağlar; indirilen
+SVG/PNG dosyaları standart dışa aktarma boyutunu korur.
