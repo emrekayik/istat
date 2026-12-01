@@ -10,6 +10,7 @@ export const messages: Record<Language, Messages> = {
     "chart.light": "Light",
     "chart.grid": "Grid",
     "chart.clear": "Clear charts",
+    "repl.multilineHint": "Enter: new line · Ctrl/⌘ Enter: run",
     "preferences.title": "Appearance & history",
     "preferences.theme": "Theme",
     "preferences.system": "System",
@@ -116,7 +117,7 @@ export const messages: Record<Language, Messages> = {
     "studio.hideChart": "Hide chart",
     "studio.clear": "Clear",
     "studio.downloadSvg": "Download SVG",
-    "studio.placeholder": "Type an expression and press Enter…",
+    "studio.placeholder": "Write code…",
     "studio.send": "Run",
 
     "status.ready": "Ready",
@@ -205,6 +206,7 @@ export const messages: Record<Language, Messages> = {
     "chart.light": "Açık",
     "chart.grid": "Izgara",
     "chart.clear": "Grafikleri temizle",
+    "repl.multilineHint": "Enter: yeni satır · Ctrl/⌘ Enter: çalıştır",
     "preferences.title": "Görünüm ve geçmiş",
     "preferences.theme": "Tema",
     "preferences.system": "Sistem",
@@ -311,7 +313,7 @@ export const messages: Record<Language, Messages> = {
     "studio.hideChart": "Grafiği gizle",
     "studio.clear": "Temizle",
     "studio.downloadSvg": "SVG indir",
-    "studio.placeholder": "Bir ifade yazıp Enter'a basın…",
+    "studio.placeholder": "Kod yazın…",
     "studio.send": "Çalıştır",
 
     "status.ready": "Hazır",

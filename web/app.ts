@@ -1,3 +1,4 @@
+import { historyDirection } from "./repl-input";
 import { readPreferences, savePreferences, ReplHistory } from "./preferences";
 import type { EditorExample } from "../src/editor/examples";
 import { configureRuntime } from "../src/core/runtime";
@@ -44,7 +45,7 @@ const runButton = mustGet<HTMLButtonElement>("run-button");
 const resetButton = mustGet<HTMLButtonElement>("reset-button");
 const clearOutputButton = mustGet<HTMLButtonElement>("clear-output");
 const replForm = mustGet<HTMLFormElement>("repl-form");
-const replInput = mustGet<HTMLInputElement>("repl-input");
+const replInput = mustGet<HTMLTextAreaElement>("repl-input");
 
 
 let language: Language = readInitialLanguage();
@@ -521,24 +522,31 @@ async function copyText(value: string): Promise<void> {
 }
 
 function setupRepl(): void {
-  replForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  const resizeInput = () => {
+    replInput.style.height = "auto";
+    replInput.style.height = `${Math.max(50,Math.min(160,replInput.scrollHeight))}px`;
+  };
+  const submit = () => {
     const code = replInput.value.trim();
     if (!code) return;
     replInput.value = "";
+    resizeInput();
     replHistory.add(code);
     appendOutput(`iStat ❯ ${code}`);
     runRepl(code);
     replInput.focus();
-  });
-
-  replInput.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowUp") {
+  };
+  replForm.addEventListener("submit", event => { event.preventDefault(); submit(); });
+  replInput.addEventListener("input", resizeInput);
+  replInput.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); return; }
+    const direction = historyDirection(event.key,replInput.value,replInput.selectionStart ?? replInput.value.length,replInput.selectionEnd ?? replInput.value.length);
+    if (direction) {
       event.preventDefault();
-      replInput.value = replHistory.previous(replInput.value);
-    } else if (event.key === "ArrowDown") {
-      event.preventDefault();
-      replInput.value = replHistory.next(replInput.value);
+      replInput.value = direction < 0 ? replHistory.previous(replInput.value) : replHistory.next(replInput.value);
+      replInput.setSelectionRange?.(replInput.value.length,replInput.value.length);
+      resizeInput();
     }
   });
 }

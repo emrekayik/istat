@@ -199,3 +199,5 @@ The playground's **Files** button opens/closes the explorer. At phone widths it
 starts closed and opens as a drawer; close it with ×, the backdrop or Escape.
 The **Tools** menu contains Reference, Full screen and Reset. Chart previews
 adapt to the panel size; SVG/PNG downloads retain the standard export size.
+
+The web REPL accepts multiline code: Enter inserts a newline; Ctrl/⌘+Enter or Run executes the whole input. Up/Down traverse history only on the first/last line.

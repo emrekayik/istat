@@ -179,3 +179,5 @@ gezgin başlangıçta kapalıdır ve çekmece olarak açılır; ×, dış alana 
 veya Escape ile kapatılabilir. **Araçlar** menüsü Referans, Tam ekran ve Sıfırla
 komutlarını içerir. Grafik önizlemesi panelin boyutuna uyum sağlar; indirilen
 SVG/PNG dosyaları standart dışa aktarma boyutunu korur.
+
+Web REPL çok satırlı kod kabul eder: Enter yeni satır ekler, Ctrl/⌘+Enter veya Çalıştır kodun tamamını çalıştırır. Yukarı/aşağı oklar yalnız ilk/son satırdayken komut geçmişine geçer.

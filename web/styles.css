@@ -974,7 +974,7 @@ select:focus {
   font-size: 11px;
 }
 
-.repl-form input {
+.repl-form :is(input, textarea) {
   flex: 1;
   min-width: 0;
   padding: 7px 9px;
@@ -986,7 +986,7 @@ select:focus {
   font: 11.5px var(--mono);
 }
 
-.repl-form input:focus {
+.repl-form :is(input, textarea):focus {
   border-color: var(--accent);
 }
 
@@ -1725,7 +1725,7 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .console-heading, .repl-form { flex-shrink: 0; }
 .console-section > .output { min-height: 0; }
 .console-section > .chart-panel:not(.is-expanded) { overflow: hidden; min-height: 0; }
-.console-section .repl-form input { min-width: 0; }
+.console-section .repl-form :is(input, textarea) { min-width: 0; }
 .console-view-button { padding: 6px 10px; border-radius: 6px; }
 .console-view-button[aria-pressed="true"] { background: rgb(139 124 255 / 16%); color: var(--text-soft); }
 .console-actions { align-items: center; gap: 6px; }
@@ -1758,7 +1758,7 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .preference-fields input[type="checkbox"] { accent-color: var(--accent); }
 #preferences-message { margin: 0; padding: 0 15px; font-size: 11px; color: var(--muted); }
 #preferences-message:empty { display: none; }
-.studio .output, .studio .repl-form input, .studio .repl-prompt { font-size: var(--console-font-size, 13px); }
+.studio .output, .studio .repl-form :is(input, textarea), .studio .repl-prompt { font-size: var(--console-font-size, 13px); }
 .studio[data-wrap="false"] .output { white-space: pre; overflow-wrap: normal; }
 .studio[data-theme="light"] {
   color-scheme: light;
@@ -1783,8 +1783,8 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 }
 .studio[data-theme="light"] :is(.coding-panel, .docs-panel, .editor-wrap, .console-section, .chart-panel, .workspace-explorer, .editor-fallback) { background: var(--panel); color: var(--text); }
 .studio[data-theme="light"] :is(.studio-toolbar, .editor-statusbar, .repl-form, .docs-toolbar, .docs-toc, .docs-note, .workspace-tabs) { background: var(--panel-3); color: var(--text); }
-.studio[data-theme="light"] :is(.output, .docs-content, .repl-form input, .editor-fallback) { color: var(--text); }
-.studio[data-theme="light"] .repl-form input { background: var(--panel); }
+.studio[data-theme="light"] :is(.output, .docs-content, .repl-form :is(input, textarea), .editor-fallback) { color: var(--text); }
+.studio[data-theme="light"] .repl-form :is(input, textarea) { background: var(--panel); }
 .studio[data-theme="light"] :is(.text-button, .repl-prompt, .docs-content a, .docs-content th) { color: var(--accent-strong); }
 .studio[data-theme="light"] :is(.workspace-file-name:hover, .workspace-file-name[aria-current="true"], .workspace-tab[aria-selected="true"], .workspace-icon:hover) { background: var(--panel-2); color: var(--text); }
 .studio[data-theme="light"] .workspace-button { background: #eee9fd; border-color: #c9bcef; color: #50349d; }
@@ -1825,7 +1825,7 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .console-view-button[aria-pressed="true"] { color: var(--text); background: var(--panel-2); border-color: var(--line-strong); box-shadow: 0 2px 4px #0001; }
 .console-actions #clear-output { padding: 6px 8px; color: var(--muted); }
 .repl-form { padding: 10px 14px; gap: 10px; }
-.repl-form input { padding: 10px 12px; border-radius: 8px; background: var(--panel-3); }
+.repl-form :is(input, textarea) { padding: 10px 12px; border-radius: 8px; background: var(--panel-3); }
 .repl-prompt { white-space: nowrap; }
 .repl-submit { min-height: 36px; padding-inline: 14px; border-radius: 7px; }
 .chart-panel { padding: 12px 16px; gap: 10px; }
@@ -1919,3 +1919,11 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .workspace-tools-menu .text-button:hover { background: var(--panel-2); }
 .studio[data-theme="light"] .workspace-tools-menu { background: #fff; }
 .studio[data-theme="light"] .workspace-tools-menu button { color: #334155; }
+
+.repl-form { align-items: flex-end; }
+.repl-entry { flex: 1; min-width: 0; position: relative; }
+.repl-form textarea { width: 100%; display: block; resize: vertical; min-height: 50px; max-height: 160px; line-height: 1.5; }
+.repl-shortcut { display: block; padding-top: 5px; color: var(--muted); font: 10px/1.5 var(--font); }
+.repl-prompt { align-self: flex-start; padding-top: 10px; }
+.repl-submit { align-self: flex-start; margin-top: 2px; }
+.studio[data-wrap="false"] .repl-entry textarea { white-space: pre; overflow-wrap: normal; }

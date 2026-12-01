@@ -159,6 +159,10 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   await nodes.get("preference-history")!.fire("change");
   expect(stored.get("istat-repl-history-v1")).toBe("[]");
 
+  nodes.get("repl-input")!.value = "total = 0;\nfor n = 1:3\n total = total+n;\nend\ntotal";
+  await nodes.get("repl-input")!.fire("keydown", {key:"Enter",ctrlKey:true,preventDefault(){}});
+  expect(nodes.get("output")!.textContent).toContain("ans =\n6");
+  expect(nodes.get("repl-input")!.value).toBe("");
   code = "x+2";
   await nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);

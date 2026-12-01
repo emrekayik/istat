@@ -236,7 +236,10 @@
                 </div>
                 <form id="repl-form" class="repl-form">
                   <label for="repl-input" class="repl-prompt">iStat ❯</label>
-                  <input id="repl-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="studio.placeholder" aria-label="iStat REPL command">
+                  <div class="repl-entry">
+                    <textarea id="repl-input" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="studio.placeholder" aria-label="iStat REPL command"></textarea>
+                    <span class="repl-shortcut" data-i18n="repl.multilineHint">Enter: new line · Ctrl/⌘ Enter: run</span>
+                  </div>
                   <button type="submit" class="repl-submit" data-i18n="studio.send">Run</button>
                 </form>
               </section>
