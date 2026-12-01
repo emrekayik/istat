@@ -14,6 +14,26 @@
   <p class="workspace-group" data-i18n="workspace.data">Data files</p>
   <div id="workspace-files" class="workspace-file-list"></div>
   <div id="workspace-preview" class="workspace-preview" aria-live="polite"></div>
+  <section id="workspace-analysis" class="workspace-analysis" hidden aria-label="Data analysis">
+    <h2 data-i18n="analysis.title">Analyze columns</h2>
+    <div id="workspace-analysis-columns" class="analysis-columns"></div>
+    <label for="workspace-analysis-action" data-i18n="analysis.action">Analysis</label>
+    <select id="workspace-analysis-action">
+      <option value="summary" data-i18n="analysis.summary">Summary statistics</option>
+      <option value="histogram" data-i18n="chart.kind.histogram">Histogram</option>
+      <option value="box" data-i18n="chart.kind.box">Box plot</option>
+      <option value="violin" data-i18n="chart.kind.violin">Violin plot</option>
+      <option value="scatter" data-i18n="chart.kind.scatter">Scatter plot</option>
+    </select>
+    <label for="workspace-analysis-missing" data-i18n="analysis.missing">Missing / nonnumeric values</label>
+    <select id="workspace-analysis-missing">
+      <option value="omit" data-i18n="analysis.omit">Omit and report count</option>
+      <option value="reject" data-i18n="analysis.reject">Stop on invalid values</option>
+    </select>
+    <p data-i18n="analysis.hint">Histogram: one column. Scatter: two columns, X then Y in listed order; incomplete pairs are omitted together.</p>
+    <button id="workspace-analyze" class="workspace-button" type="button" data-i18n="analysis.run">Analyze</button>
+    <pre id="workspace-analysis-result" class="analysis-result" role="status"></pre>
+  </section>
   <div class="workspace-explorer-footer">
     <p data-i18n="workspace.dropHint">Drop CSV, Excel, JSON or code files anywhere in this workspace.</p>
     <p data-i18n="workspace.localHint">Files stay in this tab. Code drafts are saved in this browser.</p>

@@ -184,6 +184,16 @@ async function checkBrowserApp(html: string, pageUrl: string) {
     await Bun.sleep(10);
     expect(nodes.get("output")!.textContent).toContain("ans =\n15");
     expect(nodes.get("workspace-preview")!.children.length).toBeGreaterThan(0);
+    expect(nodes.has("workspace-analyze")).toBe(true);
+    const scriptBeforeAnalysis = code;
+    await nodes.get("workspace-analyze")!.fire("click");
+    expect(nodes.get("workspace-analysis-result")!.textContent).toContain("15");
+    expect(code).toBe(scriptBeforeAnalysis);
+    nodes.get("workspace-analysis-action")!.value = "box";
+    await nodes.get("workspace-analyze")!.fire("click");
+    expect(nodes.get("chart-svg")!.innerHTML).toContain("Box plot");
+    expect(nodes.get("chart-title")!.textContent).toBe("score");
+
     nodes.get("workspace-data-input")!.files = [new File(["score\n50\n"], "scores.csv")];
     await nodes.get("workspace-data-input")!.fire("change");
     code = 'rows = readData("scores (2).csv"); mean(column(rows, "score"))';

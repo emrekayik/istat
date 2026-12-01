@@ -155,3 +155,23 @@ Studio's **Aç** and **Kaydet** buttons import and download script files. Edits
 are saved locally in the browser and restored on reload; selecting an example
 explicitly replaces the editor content. Charts appear as image previews beneath
 the console, with up to 20 previews retained.
+
+## Web playground: analyze from the preview
+
+In the full-screen playground, open a CSV, Excel or JSON file and click its
+name in the explorer. Under the preview, select numeric columns in “Analyze
+columns” and run a summary, histogram, box plot, violin plot or scatter plot.
+Column counts show finite numeric observations versus total rows. Empty or
+text-only columns are disabled. Numeric strings are converted; empty cells
+are never interpreted as zero.
+
+The default policy omits missing/nonnumeric observations and reports their
+count; choose “Stop on invalid values” to reject them instead. Summaries,
+boxes and violins clean each column independently. Histograms require one
+column. Scatter plots require exactly two columns, X then Y in listed order,
+and omit incomplete pairs together. Analysis uses every row even though the
+preview displays only the first eight.
+
+Summaries show used rows, mean, median, standard deviation, minimum and maximum.
+Charts enter the existing history and support SVG/PNG/CSV downloads. Analysis
+does not modify the open script. Files remain in the browser.

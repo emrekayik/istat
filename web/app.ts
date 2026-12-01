@@ -694,7 +694,7 @@ async function init(): Promise<void> {
   chartViewer?.refresh();
 
   if (document.body.dataset.page === "playground") {
-    refreshWorkspace = setupWorkspace(editor, t, downloadFile);
+    refreshWorkspace = setupWorkspace(editor, t, downloadFile, result => { if (result.chart) chartViewer.add([result.chart]); });
   }
 
   const fileNames = getVirtualFileNames();

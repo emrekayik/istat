@@ -1,3 +1,4 @@
+import { analyzeData, inspectColumns, type AnalysisAction, type MissingPolicy, type PreviewAnalysis } from "./data-analysis";
 import { addVirtualFile, getVirtualFileNames, readData, removeVirtualFile } from "../src/istat/io-browser";
 import { ScriptWorkspace } from "./workspace-model";
 
@@ -13,7 +14,7 @@ export interface WorkspaceEditor {
 const DRAFT_KEY = "istat-workspace-v1";
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
-export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => string, download: (name: string, code: string, mime: string) => void): () => void {
+export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => string, download: (name: string, code: string, mime: string) => void, onAnalysis: (result: PreviewAnalysis) => void = () => {}): () => void {
   let draft: string | null = null;
   try { draft = localStorage.getItem(DRAFT_KEY); } catch {}
   const workspace = ScriptWorkspace.restore(draft, editor.getValue());
@@ -28,6 +29,46 @@ export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => stri
   const preview = get("workspace-preview");
   const dataInput = get<HTMLInputElement>("workspace-data-input");
   const codeInput = get<HTMLInputElement>("workspace-code-input");
+  const analysis = get("workspace-analysis");
+  const analysisColumns = get("workspace-analysis-columns");
+  const analysisAction = get<HTMLSelectElement>("workspace-analysis-action");
+  const analysisMissing = get<HTMLSelectElement>("workspace-analysis-missing");
+  const analysisResult = get("workspace-analysis-result");
+  let previewPath: string | undefined;
+  let columnInputs: HTMLInputElement[] = [];
+  analysisAction.value = "summary";
+  analysisMissing.value = "omit";
+
+  function clearPreview(): void {
+    previewPath = undefined;
+    preview.replaceChildren();
+    analysis.hidden = true;
+    analysisResult.textContent = "";
+    columnInputs = [];
+  }
+  get("workspace-analyze").addEventListener("click", () => {
+    if (!previewPath) return;
+    try {
+      const data = readData(previewPath);
+      const rows = Array.isArray(data) ? data : [data];
+      const selected = columnInputs.filter(input => input.checked).map(input => input.value);
+      if (!selected.length) throw new Error(t("analysis.selectColumns"));
+      if (analysisAction.value === "histogram" && selected.length !== 1) throw new Error(t("analysis.oneColumn"));
+      if (analysisAction.value === "scatter" && selected.length !== 2) throw new Error(t("analysis.twoColumns"));
+      if (analysisMissing.value === "reject" && selected.some(key => inspectColumns(rows).find(c => c.key === key)?.numericCount !== rows.length)) {
+        throw new Error(t("analysis.invalidValues"));
+      }
+      const result = analyzeData(rows, selected, analysisAction.value as AnalysisAction, analysisMissing.value as MissingPolicy);
+      analysisResult.textContent = result.columns.map(column => {
+        const s = column.summary;
+        const number = (value: number) => Number(value.toPrecision(6)).toString();
+        return `${column.key}\n${t("analysis.used")}: ${s.count} / ${result.totalRows}\n${t("analysis.omitted")}: ${column.omitted}\n${t("analysis.mean")}: ${number(s.mean)}\n${t("analysis.median")}: ${number(s.median)}\n${t("analysis.stdev")}: ${number(s.stdev)}\nMin: ${number(s.min)} · Max: ${number(s.max)}`;
+      }).join("\n\n");
+      onAnalysis(result);
+    } catch (error) {
+      analysisResult.textContent = `${t("analysis.error")}: ${error instanceof Error ? error.message : String(error)}`;
+    }
+  });
 
   function persist(): void {
     try { localStorage.setItem(DRAFT_KEY, workspace.serialize()); }
@@ -70,7 +111,7 @@ export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => stri
   }
 
   function previewFile(path: string): void {
-    preview.replaceChildren();
+    clearPreview();
     const title = document.createElement("strong");
     title.textContent = path;
     preview.append(title);
@@ -96,6 +137,26 @@ export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => stri
         table.append(tr);
       }
       preview.append(table);
+      previewPath = path;
+      analysisColumns.replaceChildren();
+      const columns = inspectColumns(rows);
+      let selected = false;
+      columnInputs = columns.map(column => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.value = column.key;
+        input.disabled = column.numericCount === 0;
+        input.checked = !selected && !input.disabled;
+        selected ||= input.checked;
+        const text = document.createElement("span");
+        text.textContent = `${column.key} (${column.numericCount}/${rows.length})`;
+        label.append(input, text);
+        analysisColumns.append(label);
+        return input;
+      });
+      analysis.hidden = false;
+      get<HTMLButtonElement>("workspace-analyze").disabled = !selected;
     } catch (error) { const text = document.createElement("p"); text.textContent = String(error); preview.append(text); }
   }
 
@@ -116,7 +177,7 @@ export function setupWorkspace(editor: WorkspaceEditor, t: (key: string) => stri
       use.className = "workspace-icon";
       row.append(file, use);
       if (uploaded.has(path)) {
-        const remove = button("×", () => { removeVirtualFile(path); uploaded.delete(path); preview.replaceChildren(); renderFiles(); });
+        const remove = button("×", () => { removeVirtualFile(path); uploaded.delete(path); clearPreview(); renderFiles(); });
         remove.className = "workspace-icon";
         remove.setAttribute("aria-label", `${t("workspace.remove")}: ${path}`);
         row.append(remove);

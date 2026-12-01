@@ -134,3 +134,23 @@ Desteklenen sözdizimi ve yerleşik fonksiyonlar için [dil referansına](langua
 Studio, kodu beş saniyelik bir son tarihle ayrı worker'larda değerlendirir. Etkin bir betiği veya REPL komutunu iptal etmek için **Durdur** düğmesini kullanın. İptal ve zaman aşımı, o worker'ın oturumunu sıfırlar; diğer oturumlar kullanılabilir kalır. En fazla 32 oturum saklanır ve 30 dakika boyunca boşta kalan oturumlar sona erer. Yorumlayıcı yürütmesi ayrıca döngüler ve fonksiyon çağrıları arasında bir milyon adımlık bir bütçeyi paylaşır, özyinelemeyi 128 çağrıyla ve oluşturulan aralıkları bir milyon öğeyle sınırlar. Büyük tembel `for` aralıkları `break` ile erken durdurulduğunda desteklenmeye devam eder.
 
 Studio'nun **Aç** ve **Kaydet** düğmeleri betik dosyalarını içe aktarır ve indirir. Düzenlemeler tarayıcıda yerel olarak saklanır ve yeniden yüklemede geri yüklenir; bir örnek seçmek editör içeriğini açıkça değiştirir. Grafikler konsolun altında görsel önizlemeler olarak görünür ve en fazla 20 önizleme saklanır.
+
+## Web playground: önizlemeden analiz
+
+Tam ekran playground'da bir CSV, Excel veya JSON dosyasını açın; gezginden
+dosya adına tıklayın. Önizlemenin altındaki “Sütunları analiz et” bölümünde
+sayısal sütunları seçin; özet istatistik, histogram, kutu, keman veya dağılım
+grafiğini çalıştırın. Sütun yanındaki sayılar sonlu sayısal gözlem sayısını ve
+toplam satır sayısını gösterir. Boş/metinsel sütunlar seçilemez; sayısal
+metinler sayıya çevrilir, boş hücreler sıfır kabul edilmez.
+
+Varsayılan politika eksik/sayısal olmayan gözlemleri atlar ve sayısını bildirir;
+“Geçersiz değerde dur” seçeneği seçili verilerde bu değerlerden biri varsa
+analizi durdurur. Özet, kutu ve keman grafikleri her sütunu ayrı temizler.
+Histogram yalnız bir sütun ister. Dağılım grafiği tam iki sütun ister; liste
+sırasıyla ilk sütun X, ikincisi Y'dir ve eksik çiftler birlikte atlanır.
+Önizleme yalnız ilk 8 satırı gösterse de analiz tüm satırları kullanır.
+
+Özetler kullanılan satır sayısı, ortalama, medyan, standart sapma, minimum ve
+maksimumu verir. Grafikler mevcut grafik geçmişine eklenir ve SVG/PNG/CSV olarak
+indirilebilir. Analiz açık kod dosyasını değiştirmez. Dosyalar tarayıcıda kalır.
