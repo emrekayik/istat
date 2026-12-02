@@ -9,6 +9,7 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   const toggle = get<HTMLButtonElement>("chart-toggle");
   const consoleView = get<HTMLButtonElement>("console-view");
   const output = get("output");
+  const variables = get("variables-panel"), variablesButton = get("variables-view");
   const select = get<HTMLSelectElement>("chart-select");
   const previous = get<HTMLButtonElement>("chart-previous"), next = get<HTMLButtonElement>("chart-next");
   const theme = get<HTMLSelectElement>("chart-theme");
@@ -16,6 +17,7 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   const zoomReset = get("chart-zoom-reset");
   const expand = get("chart-expand");
   const info = get("chart-info");
+  variables.hidden = true;
   let zoom = 1, expanded = false, currentSvg = "";
   theme.value = "dark";
   grid.checked = true;
@@ -23,9 +25,10 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   const filename = (extension: string) => `${(history.current?.title || `istat-${history.current?.kind ?? "chart"}`).replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(0, 100)}.${extension}`;
   function label(): void {
     toggle.textContent = t("studio.showChart");
-    output.hidden = !panel.hidden;
+    output.hidden = !panel.hidden || !variables.hidden;
     toggle.setAttribute("aria-pressed", String(!panel.hidden));
-    consoleView.setAttribute("aria-pressed", String(panel.hidden));
+    consoleView.setAttribute("aria-pressed", String(panel.hidden && variables.hidden));
+    variablesButton.setAttribute("aria-pressed", String(!variables.hidden));
   }
   function setExpanded(value: boolean): void {
     expanded = value;
@@ -71,8 +74,9 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   theme.addEventListener("change", render);
   grid.addEventListener("change", render);
   expand.addEventListener("click", () => setExpanded(!expanded));
-  toggle.addEventListener("click", () => { panel.hidden = false; label(); });
-  consoleView.addEventListener("click", () => { panel.hidden = true; setExpanded(false); label(); });
+  toggle.addEventListener("click", () => { variables.hidden = true; panel.hidden = false; label(); });
+  variablesButton.addEventListener("click", () => { panel.hidden = true; variables.hidden = false; setExpanded(false); label(); });
+  consoleView.addEventListener("click", () => { variables.hidden = true; panel.hidden = true; setExpanded(false); label(); });
   const setZoom = (value: number) => { zoom = Math.max(1, Math.min(4, value)); canvas.style.setProperty("--chart-zoom", String(zoom)); zoomReset.textContent = `${Math.round(zoom * 100)}%`; };
   get("chart-zoom-in").addEventListener("click", () => setZoom(zoom + 0.25));
   get("chart-zoom-out").addEventListener("click", () => setZoom(zoom - 0.25));
@@ -107,10 +111,10 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   get("chart-clear").addEventListener("click", clear);
   return {
     setTheme(value: "light" | "dark") { theme.value = value; render(); },
-    showConsole() { panel.hidden = true; setExpanded(false); label(); },
+    showConsole() { variables.hidden = true; panel.hidden = true; setExpanded(false); label(); },
     add(charts: readonly ChartInfo[]) {
       if (!charts.length) return;
-      history.add(charts); zoom = 1; panel.hidden = false; render();
+      history.add(charts); zoom = 1; variables.hidden = true; panel.hidden = false; render();
     },
     clear,
     refresh: render,

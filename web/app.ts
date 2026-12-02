@@ -1,3 +1,4 @@
+import { setupVariables } from "./variables";
 import { completions, setupReplCompletion } from "./completion";
 import { historyDirection } from "./repl-input";
 import { readPreferences, savePreferences, ReplHistory } from "./preferences";
@@ -56,6 +57,7 @@ let editor: EditorAdapter;
 let selectedExample: EditorExample | undefined;
 let currentDocId = "language";
 let chartViewer: ReturnType<typeof setupChartPanel>;
+let variableViewer: ReturnType<typeof setupVariables>;
 let statusKey = "status.ready";
 let statusKind: StatusKind = "ready";
 let replEnvironment = createEnvironment();
@@ -150,6 +152,7 @@ function setLanguage(next: Language): void {
   if (docs.length) renderDoc();
   setStatus(statusKey, statusKind);
   chartViewer?.refresh();
+  variableViewer?.refresh();
   refreshWorkspace?.();
   if (!output.textContent) output.textContent = t("output.replIntro");
 }
@@ -324,6 +327,7 @@ function runScript(): void {
       appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);
       setStatus("status.error", "error");
     } finally {
+      variableViewer.refresh();
       runButton.disabled = false;
     }
   }, 0);
@@ -367,7 +371,7 @@ function runRepl(code: string): void {
   } catch (error) {
     appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);
     setStatus("status.error", "error");
-  }
+  } finally { variableViewer.refresh(); }
 }
 
 function loadScript(src: string): Promise<void> {
@@ -745,6 +749,8 @@ async function init(): Promise<void> {
   setupEditorActions();
   setupRepl();
   chartViewer = setupChartPanel(t, downloadFile);
+  variableViewer = setupVariables(()=>replEnvironment.getVariables(), t);
+  variableViewer.refresh();
   setupDocs();
   setupHashNavigation();
 
@@ -760,6 +766,7 @@ async function init(): Promise<void> {
   if (examples[0]) loadExample(examples[0].id);
   selectDoc(currentDocId);
   chartViewer?.refresh();
+  variableViewer?.refresh();
 
   if (document.body.dataset.page === "playground") {
     refreshWorkspace = setupWorkspace(editor, t, downloadFile, result => { if (result.chart) chartViewer.add([result.chart]); });

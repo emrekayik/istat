@@ -200,6 +200,7 @@
                   </div>
                   <div class="console-actions">
                     <button id="console-view" class="text-button console-view-button" type="button" aria-controls="output" aria-pressed="true" data-i18n="studio.consoleTitle">Output</button>
+                    <button id="variables-view" class="text-button console-view-button" type="button" aria-controls="variables-panel" aria-pressed="false" data-i18n="variables.title">Variables</button>
                     <button id="chart-toggle" class="text-button console-view-button" type="button" aria-controls="chart-panel" aria-pressed="false" hidden data-i18n="studio.showChart">Chart</button>
                     <button id="clear-output" class="text-button" type="button" data-i18n="studio.clear">Clear</button>
                   </div>
@@ -234,6 +235,11 @@
                   <div id="chart-svg" class="chart-svg"></div>
                   <p id="chart-info" class="chart-info" aria-live="polite"></p>
                 </div>
+                <section id="variables-panel" class="variables-panel" hidden aria-label="Session variables">
+                  <div class="variable-head"><span data-i18n="variables.name">Name</span><span data-i18n="variables.type">Type</span><span data-i18n="variables.size">Size</span><span data-i18n="variables.preview">Preview</span></div>
+                  <div id="variable-list"></div>
+                  <div id="variable-detail" class="variable-detail"></div>
+                </section>
                 <form id="repl-form" class="repl-form">
                   <label for="repl-input" class="repl-prompt">iStat ❯</label>
                   <div class="repl-entry">

@@ -183,3 +183,5 @@ SVG/PNG dosyaları standart dışa aktarma boyutunu korur.
 Web REPL çok satırlı kod kabul eder: Enter yeni satır ekler, Ctrl/⌘+Enter veya Çalıştır kodun tamamını çalıştırır. Yukarı/aşağı oklar yalnız ilk/son satırdayken komut geçmişine geçer.
 
 Editör ve REPL yerleşik fonksiyonları ve oturum değişkenlerini tamamlar. Ctrl+Space önerileri açar; REPL’de Tab seçili öneriyi ekler, oklar önerilerde gezinir, Escape kapatır. Fonksiyon çağrısının içinde parametre imzası gösterilir. Enter yeni satır eklemeye devam eder.
+
+**Değişkenler** sekmesi oturumdaki değerlerin türünü, boyutunu ve kısa önizlemesini gösterir. Bir satıra tıklayarak vektör, matris veya kayıt tablosunu inceleyin. Tablo görünümü ilk 50 satır ve 12 sütunla sınırlıdır; gösterilmeyen miktar bildirilir. Çalıştırmalar ve `clear` sonrası panel yenilenir.

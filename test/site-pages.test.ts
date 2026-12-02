@@ -160,6 +160,10 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  await nodes.get("variables-view")!.fire("click");
+  expect(nodes.get("variables-panel")!.hidden).toBe(false);
+  expect(nodes.get("variable-list")!.children.some(row=>row.children[0]?.textContent==='x')).toBe(true);
+
   expect(JSON.parse(stored.get("istat-repl-history-v1")!)).toContain("x+1");
   nodes.get("preference-history")!.checked = false;
   await nodes.get("preference-history")!.fire("change");
