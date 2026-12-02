@@ -1,0 +1,11 @@
+{
+  "name": "istat-vsix-tooling",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1"
+  }
+}

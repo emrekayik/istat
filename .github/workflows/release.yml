@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install locked VSIX packaging tools
+        run: npm ci --prefix tools/vsce --no-audit --no-fund
+
       - name: Check release version
         run: |
           node -e 'for (const file of ["./package.json", "./packages/istat/package.json", "./vscode-extension/package.json"]) { if (process.env.GITHUB_REF_NAME !== "v" + require(file).version) throw new Error("Release version mismatch: " + file); }'
@@ -52,7 +55,7 @@ jobs:
           npm pack ./dist/cli --pack-destination ./dist/packages
           extension_version=$(node -p "require('./vscode-extension/package.json').version")
           cd vscode-extension
-          npx --yes @vscode/vsce package --out "../dist/packages/istat-language-support-${extension_version}.vsix"
+          node ../tools/vsce/node_modules/@vscode/vsce/vsce package --no-dependencies --out "../dist/packages/istat-language-support-${extension_version}.vsix"
           cd ..
           tar -czf "dist/packages/istat-cli-${GITHUB_REF_NAME}.tar.gz" -C dist/cli .
           cd dist/packages
