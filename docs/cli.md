@@ -205,3 +205,5 @@ The web REPL accepts multiline code: Enter inserts a newline; Ctrl/⌘+Enter or 
 The editor and REPL complete builtin functions and session variables. Ctrl+Space opens suggestions; in the REPL Tab inserts the selection, arrows navigate and Escape dismisses. Parameter signatures appear inside calls. Enter still inserts a newline.
 
 The **Variables** view shows session values with type, dimensions and a short preview. Click a row to inspect vectors, matrices or record tables. Inspection is limited to the first 50 rows and 12 columns, with omitted counts shown. Runs and `clear` refresh the panel.
+
+In the REPL, Ctrl+R or **History** opens text search over retained commands, newest first. Use arrows and Enter to load a command for editing. Selection never executes it; Escape dismisses search.

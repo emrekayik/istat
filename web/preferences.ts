@@ -47,6 +47,11 @@ export class ReplHistory {
     if (!persistent) write(HISTORY_KEY, [], storage);
   }
   get entries(): readonly string[] { return this.commands; }
+  search(query: string): string[] {
+    const needle=query.toLocaleLowerCase();
+    return this.commands.toReversed().filter(command=>command.toLocaleLowerCase().includes(needle));
+  }
+  resetNavigation(): void { this.index=this.commands.length;this.draft=""; }
   private bounded(values: string[]): string[] {
     const result: string[] = [];
     let size = 0;

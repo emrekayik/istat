@@ -1,3 +1,4 @@
+import { setupHistorySearch } from "./history-search";
 import { setupVariables } from "./variables";
 import { completions, setupReplCompletion } from "./completion";
 import { historyDirection } from "./repl-input";
@@ -64,6 +65,7 @@ let replEnvironment = createEnvironment();
 let preferences = readPreferences();
 const replHistory = new ReplHistory(undefined, preferences.saveHistory);
 const loadedScripts = new Map<string, Promise<void>>();
+let refreshHistorySearch = () => {};
 let refreshWorkspace: (() => void) | undefined;
 
 configureRuntime({
@@ -538,6 +540,8 @@ function setupRepl(): void {
     replInput.style.height = "auto";
     replInput.style.height = `${Math.max(50,Math.min(160,replInput.scrollHeight))}px`;
   };
+  const historySearch = setupHistorySearch(replInput,replHistory,t,()=>{completion.close();resizeInput();});
+  refreshHistorySearch = historySearch.refresh;
   const submit = () => {
     const code = replInput.value.trim();
     if (!code) return;
@@ -553,6 +557,7 @@ function setupRepl(): void {
   replInput.addEventListener("input", resizeInput);
   replInput.addEventListener("keydown", event => {
     if (event.isComposing) return;
+    if (historySearch.handleKey(event)) { completion.close(); return; }
     if (completion.handleKey(event)) return;
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); return; }
     const direction = historyDirection(event.key,replInput.value,replInput.selectionStart ?? replInput.value.length,replInput.selectionEnd ?? replInput.value.length);
@@ -598,6 +603,7 @@ function setupPreferences(): void {
   media?.addEventListener("change", () => { if (preferences.theme === "system") apply(); });
   mustGet("history-clear").addEventListener("click", () => {
     replHistory.clear();
+    refreshHistorySearch();
     mustGet("preferences-message").textContent = t("preferences.historyCleared");
   });
   apply();

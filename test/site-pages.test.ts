@@ -160,6 +160,16 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   nodes.get("repl-input")!.value = "x+1";
   nodes.get("repl-form")!.fire("submit");
   expect(nodes.get("output")!.textContent).toContain("ans =\n10");
+  await nodes.get("repl-input")!.fire("keydown", {key:"r",ctrlKey:true,preventDefault(){}});
+  expect(nodes.get("repl-history-search")!.hidden).toBe(false);
+  nodes.get("repl-history-query")!.value = "x+1";
+  await nodes.get("repl-history-query")!.fire("input");
+  const beforeHistorySelection = nodes.get("output")!.textContent;
+  await nodes.get("repl-history-results")!.children[0]!.fire("click");
+  expect(nodes.get("repl-input")!.value).toBe("x+1");
+  expect(nodes.get("output")!.textContent).toBe(beforeHistorySelection);
+  nodes.get("repl-input")!.value = "";
+
   await nodes.get("variables-view")!.fire("click");
   expect(nodes.get("variables-panel")!.hidden).toBe(false);
   expect(nodes.get("variable-list")!.children.some(row=>row.children[0]?.textContent==='x')).toBe(true);

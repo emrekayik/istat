@@ -36,3 +36,11 @@ test("history limits retained data and can disable persistence",()=>{
   history.setPersistence(true);
   expect(new ReplHistory(store,true).entries.at(-1)).toBe('private');
 });
+
+test("history search matches command text case-insensitively, newest first",()=>{
+  const history=new ReplHistory(storage(),false);
+  history.add('mean([1 2])');history.add('median([2 3])');history.add('MEAN([4 5])');
+  expect(history.search('mean')).toEqual(['MEAN([4 5])','mean([1 2])']);
+  expect(history.search('[')).toHaveLength(3);
+  history.clear();expect(history.search('')).toEqual([]);
+});
