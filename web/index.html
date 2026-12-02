@@ -237,7 +237,9 @@
                 <form id="repl-form" class="repl-form">
                   <label for="repl-input" class="repl-prompt">iStat ❯</label>
                   <div class="repl-entry">
-                    <textarea id="repl-input" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="studio.placeholder" aria-label="iStat REPL command"></textarea>
+                    <textarea id="repl-input" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="studio.placeholder" aria-label="iStat REPL command" aria-autocomplete="list" aria-controls="repl-suggestions" aria-expanded="false"></textarea>
+                    <div id="repl-suggestions" class="repl-suggestions" role="listbox" aria-label="Code suggestions" hidden></div>
+                    <div id="repl-signature" class="repl-signature" aria-live="polite" hidden></div>
                     <span class="repl-shortcut" data-i18n="repl.multilineHint">Enter: new line · Ctrl/⌘ Enter: run</span>
                   </div>
                   <button type="submit" class="repl-submit" data-i18n="studio.send">Run</button>

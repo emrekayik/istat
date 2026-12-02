@@ -181,3 +181,5 @@ komutlarını içerir. Grafik önizlemesi panelin boyutuna uyum sağlar; indiril
 SVG/PNG dosyaları standart dışa aktarma boyutunu korur.
 
 Web REPL çok satırlı kod kabul eder: Enter yeni satır ekler, Ctrl/⌘+Enter veya Çalıştır kodun tamamını çalıştırır. Yukarı/aşağı oklar yalnız ilk/son satırdayken komut geçmişine geçer.
+
+Editör ve REPL yerleşik fonksiyonları ve oturum değişkenlerini tamamlar. Ctrl+Space önerileri açar; REPL’de Tab seçili öneriyi ekler, oklar önerilerde gezinir, Escape kapatır. Fonksiyon çağrısının içinde parametre imzası gösterilir. Enter yeni satır eklemeye devam eder.

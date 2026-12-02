@@ -1927,3 +1927,9 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .repl-prompt { align-self: flex-start; padding-top: 10px; }
 .repl-submit { align-self: flex-start; margin-top: 2px; }
 .studio[data-wrap="false"] .repl-entry textarea { white-space: pre; overflow-wrap: normal; }
+.repl-suggestions { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 85; width: min(560px,100%); max-height: 220px; overflow: auto; padding: 5px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px #0003; }
+.repl-suggestions[hidden] { display: none; }
+.repl-suggestions button { display: block; width: 100%; padding: 8px; text-align: left; border: 0; border-radius: 4px; background: none; color: var(--text-soft); font: 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+.repl-suggestions button[aria-selected="true"], .repl-suggestions button:hover { background: var(--panel-2); color: var(--accent-strong); }
+.repl-signature { color: var(--accent-strong); font: 11px/1.5 var(--mono); padding-top: 5px; overflow-wrap: anywhere; }
+.studio[data-theme="light"] .repl-suggestions button { color: #334155; }

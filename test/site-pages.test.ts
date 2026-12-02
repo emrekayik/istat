@@ -117,7 +117,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   runInNewContext(await Bun.file("dist/site/assets/app.js").text(), context);
   for (let attempts = 0; !code && !failures.length && attempts < 100; attempts++) await Bun.sleep(5);
   expect(failures).toEqual([]);
-  expect(scripts).toHaveLength(4);
+  expect(scripts).toHaveLength(5);
   for (const path of scripts) expect(await Bun.file(localAsset(path)).exists()).toBe(true);
   expect(nodes.get("docs-content")!.innerHTML.length).toBeGreaterThan(0);
 
@@ -145,6 +145,12 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   media.matches = true; media.listener();
   expect(selectors.get(".studio")!.dataset.theme).toBe("dark");
 
+  nodes.get("repl-input")!.value = "mea";
+  await nodes.get("repl-input")!.fire("input");
+  expect(nodes.get("repl-suggestions")!.children.length).toBeGreaterThan(0);
+  await nodes.get("repl-input")!.fire("keydown", {key:"Tab",preventDefault(){}});
+  expect(nodes.get("repl-input")!.value).toBe("mean");
+  nodes.get("repl-input")!.value = "";
   code = "mean([2 4 6])";
   nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);

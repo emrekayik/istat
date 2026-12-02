@@ -201,3 +201,5 @@ The **Tools** menu contains Reference, Full screen and Reset. Chart previews
 adapt to the panel size; SVG/PNG downloads retain the standard export size.
 
 The web REPL accepts multiline code: Enter inserts a newline; Ctrl/⌘+Enter or Run executes the whole input. Up/Down traverse history only on the first/last line.
+
+The editor and REPL complete builtin functions and session variables. Ctrl+Space opens suggestions; in the REPL Tab inserts the selection, arrows navigate and Escape dismisses. Parameter signatures appear inside calls. Enter still inserts a newline.

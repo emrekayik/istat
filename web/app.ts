@@ -1,3 +1,4 @@
+import { completions, setupReplCompletion } from "./completion";
 import { historyDirection } from "./repl-input";
 import { readPreferences, savePreferences, ReplHistory } from "./preferences";
 import type { EditorExample } from "../src/editor/examples";
@@ -396,6 +397,7 @@ async function createEditor(): Promise<EditorAdapter> {
     await loadScript("./assets/ace/mode-matlab.js");
     await loadScript("./assets/ace/theme-tomorrow_night.js");
     await loadScript("./assets/ace/theme-tomorrow.js");
+    await loadScript("./assets/ace/ext-language_tools.js");
 
     const ace = (window as unknown as {
       ace?: {
@@ -414,8 +416,13 @@ async function createEditor(): Promise<EditorAdapter> {
       useWorker: false,
       tabSize: 2,
       wrap: true,
+      enableBasicAutocompletion: true,
+      enableLiveAutocompletion: true,
     });
 
+    instance.completers = [{ getCompletions(_editor: unknown, _session: unknown, _position: unknown, prefix: string, callback: Function) {
+      callback(null,completions(prefix,[...replEnvironment.getVariables().keys()]).map(item=>({caption:item.value,value:item.value,meta:item.signature,score:item.kind==='variable'?1100:1000})));
+    } }];
     if (typeof ResizeObserver !== "undefined") {
       new ResizeObserver(() => instance.resize(true)).observe(mustGet("editor"));
     }
@@ -522,6 +529,7 @@ async function copyText(value: string): Promise<void> {
 }
 
 function setupRepl(): void {
+  const completion = setupReplCompletion(replInput,()=>[...replEnvironment.getVariables().keys()]);
   const resizeInput = () => {
     replInput.style.height = "auto";
     replInput.style.height = `${Math.max(50,Math.min(160,replInput.scrollHeight))}px`;
@@ -530,6 +538,7 @@ function setupRepl(): void {
     const code = replInput.value.trim();
     if (!code) return;
     replInput.value = "";
+    completion.close();
     resizeInput();
     replHistory.add(code);
     appendOutput(`iStat ❯ ${code}`);
@@ -540,6 +549,7 @@ function setupRepl(): void {
   replInput.addEventListener("input", resizeInput);
   replInput.addEventListener("keydown", event => {
     if (event.isComposing) return;
+    if (completion.handleKey(event)) return;
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); return; }
     const direction = historyDirection(event.key,replInput.value,replInput.selectionStart ?? replInput.value.length,replInput.selectionEnd ?? replInput.value.length);
     if (direction) {
