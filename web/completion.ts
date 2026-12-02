@@ -1,3 +1,4 @@
+import { positionFloating } from "./repl-input";
 import catalog from "../vscode-extension/builtins.cjs";
 export interface Completion { value: string; signature: string; kind: "function" | "variable" }
 const builtins: Completion[] = catalog.map(([value,signature])=>({value:value!,signature:signature!,kind:"function"}));
@@ -53,6 +54,7 @@ export function setupReplCompletion(input: HTMLTextAreaElement, variables: ()=>s
   };
   function paint() {
     list.replaceChildren();list.hidden=!choices.length;
+    if(choices.length)positionFloating(input,list);
     input.setAttribute('aria-expanded',String(Boolean(choices.length)));
     input.setAttribute('aria-activedescendant', choices.length ? `repl-option-${active}` : '');
     choices.forEach((item,i)=>{
@@ -73,6 +75,7 @@ export function setupReplCompletion(input: HTMLTextAreaElement, variables: ()=>s
     choices=context && (force||context.prefix.length>0) ? completions(context.prefix,variables()) : [];
     paint();
   };
+  window.addEventListener('resize',()=>{if(!list.hidden)positionFloating(input,list);});
   input.addEventListener('input',()=>refresh());
   input.addEventListener('click',()=>refresh());
   input.addEventListener('blur',close);

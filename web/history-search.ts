@@ -1,3 +1,4 @@
+import { positionFloating } from "./repl-input";
 import type { ReplHistory } from "./preferences";
 export function setupHistorySearch(input: HTMLTextAreaElement, history: ReplHistory, t:(key:string)=>string, onChoose:()=>void) {
   const panel=document.getElementById('repl-history-search')!;
@@ -19,9 +20,10 @@ export function setupHistorySearch(input: HTMLTextAreaElement, history: ReplHist
     if(!matches.length){const empty=document.createElement('p');empty.textContent=t('repl.noHistory');list.append(empty);}
   }
   const refresh=()=>{active=0;matches=history.search(query.value);paint();};
-  const open=()=>{panel.hidden=false;query.value='';refresh();query.focus();};
+  const open=()=>{panel.hidden=false;positionFloating(input,panel);query.value='';refresh();query.focus();};
   document.getElementById('repl-history-open')!.addEventListener('click',open);
   document.getElementById('repl-history-close')!.addEventListener('click',close);
+  window.addEventListener('resize',()=>{if(!panel.hidden)positionFloating(input,panel);});
   query.addEventListener('input',refresh);
   query.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();close();}

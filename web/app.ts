@@ -600,6 +600,7 @@ function setupPreferences(): void {
     area.style.setProperty("--console-font-size", `${preferences.fontSize}px`);
     editor.setAppearance({ ...preferences, theme: resolved });
     chartViewer.setTheme(resolved);
+    notebookViewer?.refresh();
     editor.resize();
   }
   const change = () => {

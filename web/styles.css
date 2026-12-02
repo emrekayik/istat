@@ -1975,3 +1975,4 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 .coding-panel:has(.notebook:not([hidden])) .console-section { flex-basis:auto;min-height:0;max-height:50%; }
 .coding-panel:has(.notebook:not([hidden])) .output { max-height:130px; }
 #export-report { margin-left: auto; color: var(--accent-strong); }
+.studio[data-wrap="false"] .notebook-code { white-space: pre; overflow-wrap: normal; }
