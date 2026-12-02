@@ -203,3 +203,17 @@ paylaşır; toplu çalıştırma oturumu sıfırlamaz. Köşeli parantezdeki say
 Yalnız hücre kodları tarayıcıda saklanır; yenileme kodu otomatik çalıştırmaz,
 sonuçları veya değişkenleri geri yüklemez. En fazla 100 hücre, hücre başına
 100.000 ve toplam 1.000.000 karakter desteklenir.
+
+## HTML analiz raporu
+
+**HTML raporu ↓** geçerli sayfa oturumunda çalıştırılan kodları, sonuçları ve
+grafikleri tek, çevrimdışı açılabilen dosyada toplar. Kod dosyası, REPL,
+notebook hücreleri ve önizlemeden yapılan analizler çalıştırma sırasıyla yer
+alır. Her sonuç çalıştırıldığı andaki kodla eşleştirilir; açık editör ve
+notebook taslakları ayrı bölümde gösterilir. Dışa aktarma kod çalıştırmaz.
+
+Günlük sayfa oturumuna aittir ve tarayıcıda kalıcı saklanmaz; son 100 kayıt ve
+toplam yaklaşık 4 milyon karakterle sınırlıdır. Büyük kod/çıktı/grafikler
+sınırlandırılır ve raporda belirtilir. Grafikler gömülü resim olarak, kod ve
+sonuçlar metin olarak eklenir; rapor analiz kodunu çalıştırmaz ve dış kaynak
+yüklemez. Dosya tarayıcıdan indirilir; sunucuya gönderilmez.

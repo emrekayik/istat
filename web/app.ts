@@ -1,3 +1,5 @@
+import { ExecutionJournal, buildReport } from "./report";
+import type { ChartInfo } from "../src/core/charts";
 import { setupNotebook } from "./notebook";
 import { setupHistorySearch } from "./history-search";
 import { setupVariables } from "./variables";
@@ -64,6 +66,7 @@ let notebookViewer: ReturnType<typeof setupNotebook>;
 let statusKey = "status.ready";
 let statusKind: StatusKind = "ready";
 let replEnvironment = createEnvironment();
+const journal = new ExecutionJournal();
 let preferences = readPreferences();
 const replHistory = new ReplHistory(undefined, preferences.saveHistory);
 const loadedScripts = new Map<string, Promise<void>>();
@@ -327,8 +330,10 @@ function runScript(): void {
         }`
       );
       chartViewer.add(environment.getCharts().filter((chart) => !previousCharts.has(chart)));
+      journal.add({source:'script',label:t('output.script'),code,outputs:sections,charts:environment.getCharts().filter(chart=>!previousCharts.has(chart))});
       setStatus("status.done", "success");
     } catch (error) {
+      journal.add({source:"script",code,outputs:[],charts:[],error:errorMessage(error)});
       appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);
       setStatus("status.error", "error");
     } finally {
@@ -342,6 +347,7 @@ function runRepl(code: string): void {
   chartViewer.showConsole();
   try {
     let lines: string[];
+    let charts: ChartInfo[] = [];
 
     if (code === "clear") {
       replEnvironment.clearVariables();
@@ -369,11 +375,14 @@ function runRepl(code: string): void {
         lines = [`${t("output.answer")} =\n${formatValue(result.lastValue)}`];
       }
       if (!lines.length) lines = [t("output.noOutput")];
-      chartViewer.add(replEnvironment.getCharts().filter((chart) => !previousCharts.has(chart)));
+      charts = replEnvironment.getCharts().filter(chart=>!previousCharts.has(chart));
+      chartViewer.add(charts);
     }
 
     appendOutput(lines.join("\n"));
+    journal.add({source:"repl",label:"REPL",code,outputs:lines,charts});
   } catch (error) {
+    journal.add({source:"repl",code,outputs:[],charts:[],error:errorMessage(error)});
     appendOutput(`${t("output.errorPrefix")}: ${errorMessage(error)}`);
     setStatus("status.error", "error");
   } finally { variableViewer.refresh(); }
@@ -781,7 +790,7 @@ async function init(): Promise<void> {
   notebookViewer = setupNotebook({
     t, editorCode:()=>editor.getValue(), resizeEditor:()=>editor.resize(),
     onBusy:busy=>{runButton.disabled=busy;replInput.disabled=busy;mustGet<HTMLButtonElement>('repl-submit').disabled=busy;},
-    run:code=>{
+    run:(code,cell)=>{
       const previousCharts=new Set(replEnvironment.getCharts());
       try {
         const result=evaluate(code,replEnvironment);
@@ -789,13 +798,22 @@ async function init(): Promise<void> {
         if(!outputs.length && result.lastValue!==undefined && !isSvg(result.lastValue) && !code.trimEnd().endsWith(';'))outputs.push(formatValue(result.lastValue));
         const charts=replEnvironment.getCharts().filter(chart=>!previousCharts.has(chart));
         chartViewer.add(charts,false);
+        journal.add({source:'cell',label:`${t('notebook.cell')} ${notebookViewer.book.cells.indexOf(cell)+1}`,code,outputs,charts});
         return {outputs,charts};
-      }catch(error){const message=errorMessage(error);return {outputs:[`${t('output.errorPrefix')}: ${message}`],charts:[],error:message};}
+      }catch(error){const message=errorMessage(error);journal.add({source:'cell',code,outputs:[],charts:[],error:message});return {outputs:[`${t('output.errorPrefix')}: ${message}`],charts:[],error:message};}
       finally{variableViewer.refresh();}
     },
   });
+  mustGet('export-report').addEventListener('click',()=>{
+    const html=buildReport({title:t('report.title'),language,entries:journal.entries,omitted:journal.omitted,currentScript:editor.getValue(),notebookDraft:notebookViewer.book.cells});
+    downloadFile(`istat-analysis-${new Date().toISOString().slice(0,10)}.html`,html,'text/html;charset=utf-8');
+  });
   if (document.body.dataset.page === "playground") {
-    refreshWorkspace = setupWorkspace(editor, t, downloadFile, result => { if (result.chart) chartViewer.add([result.chart]); });
+    refreshWorkspace = setupWorkspace(editor, t, downloadFile, result => {
+      if (result.chart) chartViewer.add([result.chart]);
+      journal.add({source:'data',label:result.columns.map(column=>column.key).join(' / '),code:'',
+        outputs:result.columns.map(column=>`${column.key}: ${column.summary.count}/${result.totalRows} (${column.omitted} omitted)\n${formatValue(column.summary)}`),charts:result.chart?[result.chart]:[]});
+    });
   }
 
   const fileNames = getVirtualFileNames();

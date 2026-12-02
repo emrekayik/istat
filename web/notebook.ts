@@ -1,7 +1,7 @@
 import { Notebook, type NotebookCell, type CellRunResult } from "./notebook-model";
 import { renderChart } from "./chart-history";
 const KEY='istat-notebook-v1';
-export function setupNotebook(options:{t:(key:string)=>string;run:(code:string)=>CellRunResult;editorCode:()=>string;onBusy:(busy:boolean)=>void;resizeEditor:()=>void}) {
+export function setupNotebook(options:{t:(key:string)=>string;run:(code:string,cell:NotebookCell)=>CellRunResult;editorCode:()=>string;onBusy:(busy:boolean)=>void;resizeEditor:()=>void}) {
   const get=(id:string)=>document.getElementById(id)!;
   const area=get('notebook'),list=get('notebook-cells'),message=get('notebook-message');
   const scriptMode=get('script-mode'),notebookMode=get('notebook-mode'),editorArea=get('script-editor');
@@ -60,7 +60,7 @@ export function setupNotebook(options:{t:(key:string)=>string;run:(code:string)=
       for(const cell of cells){
         states.get(cell.id)!.textContent=options.t('status.running');
         await new Promise(resolve=>setTimeout(resolve,0));
-        const result=options.run(cell.code);book.record(cell.id,result);
+        const result=options.run(cell.code,cell);book.record(cell.id,result);
         if(result.error){message.textContent=options.t('notebook.stopped');break;}
         message.textContent=options.t('status.done');
       }

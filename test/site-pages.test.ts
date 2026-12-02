@@ -251,6 +251,12 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   expect(notebookOutput).toContain("13");
   expect(nodes.get("notebook-cells")!.children.flatMap(cell=>cell.children).some(node=>node.className === "notebook-chart")).toBe(true);
   expect(stored.has("istat-notebook-v1")).toBe(true);
+  await nodes.get("export-report")!.fire("click");
+  const reportHtml = await downloaded.at(-1)!.text();
+  expect(reportHtml).toContain("notebookValue");
+  expect(reportHtml).toContain("data:image/svg+xml");
+  expect(reportHtml).toContain("Content-Security-Policy");
+
   await nodes.get("script-mode")!.fire("click");
   expect(nodes.get("notebook")!.hidden).toBe(true);
   if (body.dataset.page === "playground") {

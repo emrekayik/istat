@@ -221,3 +221,17 @@ cell marks its result and following cell results as outdated until rerun.
 Only cell code is saved in browser storage. Reload never executes cells or
 restores results/variables. Limits are 100 cells, 100,000 characters per cell
 and 1,000,000 characters in total.
+
+## HTML analysis report
+
+**HTML report ↓** packages executed code, results and charts from the current
+page session into one offline file. Script, REPL, notebook cell and data-preview
+analyses appear in execution order, pairing each result with the code at the
+time of execution. Current editor/notebook drafts are listed separately.
+Exporting never runs code.
+
+The execution journal belongs to the current page session and is not persisted;
+it retains up to 100 entries and approximately 4 million characters. Large code,
+output and charts are bounded, with omissions noted in the report. Charts are
+embedded images, while code/results are escaped text; the report does not run
+analysis code or load external resources. It downloads locally without uploading.
