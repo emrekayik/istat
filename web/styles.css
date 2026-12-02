@@ -1955,3 +1955,22 @@ body[data-page="playground"] .console-section:has(.chart-panel:not([hidden])) { 
 #repl-history-results button { display: block; width: 100%; padding: 8px; border: 0; border-radius: 4px; background: none; color: var(--text-soft); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 var(--mono); }
 #repl-history-results button[aria-selected="true"] { background: var(--panel-2); color: var(--accent-strong); }
 #repl-history-results p { color: var(--muted); font-size: 11px; }
+.editor-mode-switch { display:flex;flex:none;gap:4px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--panel-3); }
+.editor-mode-switch button { padding:6px 12px;border-radius:6px;color:var(--muted); }
+.editor-mode-switch button[aria-pressed="true"] { background:var(--panel-2);color:var(--text); }
+.notebook { flex:1;min-height:150px;overflow:auto;padding:14px;background:var(--panel-3); }
+.notebook[hidden],.editor-wrap[hidden] { display:none; }
+.notebook-toolbar { display:flex;align-items:center;flex-wrap:wrap;gap:14px; }
+.notebook-toolbar .run-button { margin-left:auto; }
+#notebook-message { margin:8px 0;font-size:11px;color:var(--muted); }
+.notebook-cell { margin-top:14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden; }
+.notebook-cell-toolbar { display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line); }
+.notebook-cell-toolbar span { flex:1;font-size:10px;color:var(--muted); }
+.notebook-code { display:block;width:100%;resize:vertical;min-height:80px;max-height:420px;border:0;padding:12px;background:var(--panel);color:var(--text);font:var(--console-font-size,13px)/1.6 var(--mono); }
+.notebook-output { margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;color:var(--text-soft);font:12px/1.6 var(--mono); }
+.notebook-output:empty { display:none; }
+.notebook-output[data-state="stale"] { opacity:.6; }
+.notebook-output[data-state="error"] { color:var(--danger); }
+.notebook-chart { display:block;width:100%;max-height:340px;object-fit:contain; }
+.coding-panel:has(.notebook:not([hidden])) .console-section { flex-basis:auto;min-height:0;max-height:50%; }
+.coding-panel:has(.notebook:not([hidden])) .output { max-height:130px; }

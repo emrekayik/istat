@@ -207,3 +207,17 @@ The editor and REPL complete builtin functions and session variables. Ctrl+Space
 The **Variables** view shows session values with type, dimensions and a short preview. Click a row to inspect vectors, matrices or record tables. Inspection is limited to the first 50 rows and 12 columns, with omitted counts shown. Runs and `clear` refresh the panel.
 
 In the REPL, Ctrl+R or **History** opens text search over retained commands, newest first. Use arrows and Enter to load a command for editing. Selection never executes it; Escape dismisses search.
+
+## Notebook view
+
+Use **Notebook** above the editor to switch to cells. Add, reorder or remove
+cells; **Add editor code** copies the open script into a new cell. Run a cell
+with Run or Ctrl/⌘+Enter, or run all cells in order with **Run all**, stopping
+at the first error. Outputs and charts stay under each cell; charts also enter
+chart history. Cells, the editor and REPL share the same variable session;
+Run all does not reset it. Bracketed numbers show execution order. Editing a
+cell marks its result and following cell results as outdated until rerun.
+
+Only cell code is saved in browser storage. Reload never executes cells or
+restores results/variables. Limits are 100 cells, 100,000 characters per cell
+and 1,000,000 characters in total.

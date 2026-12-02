@@ -183,7 +183,20 @@
                 <p id="preferences-message" role="status"></p>
               </details>
 
-              <div class="editor-wrap">
+              <div class="editor-mode-switch" role="group" aria-label="Editor mode">
+                <button id="script-mode" type="button" class="text-button" aria-pressed="true" data-i18n="notebook.script">Script</button>
+                <button id="notebook-mode" type="button" class="text-button" aria-pressed="false">Notebook</button>
+              </div>
+              <section id="notebook" class="notebook" hidden aria-label="Notebook">
+                <div class="notebook-toolbar">
+                  <button id="notebook-add" type="button" class="text-button" data-i18n="notebook.add">+ Cell</button>
+                  <button id="notebook-import-editor" type="button" class="text-button" data-i18n="notebook.importEditor">Add editor code</button>
+                  <button id="notebook-run-all" type="button" class="run-button" data-i18n="notebook.runAll">Run all</button>
+                </div>
+                <p id="notebook-message" role="status"></p>
+                <div id="notebook-cells"></div>
+              </section>
+              <div id="script-editor" class="editor-wrap">
                 <div id="editor" aria-label="iStat code editor"></div>
               </div>
 
@@ -253,7 +266,7 @@
                     <div id="repl-signature" class="repl-signature" aria-live="polite" hidden></div>
                     <div class="repl-shortcut"><span data-i18n="repl.multilineHint">Enter: new line · Ctrl/⌘ Enter: run</span><button id="repl-history-open" type="button" class="text-button" data-i18n="repl.historyButton">History · Ctrl+R</button></div>
                   </div>
-                  <button type="submit" class="repl-submit" data-i18n="studio.send">Run</button>
+                  <button id="repl-submit" type="submit" class="repl-submit" data-i18n="studio.send">Run</button>
                 </form>
               </section>
             </section>

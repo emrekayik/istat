@@ -112,9 +112,9 @@ export function setupChartPanel(t: (key: string) => string, download: (name: str
   return {
     setTheme(value: "light" | "dark") { theme.value = value; render(); },
     showConsole() { variables.hidden = true; panel.hidden = true; setExpanded(false); label(); },
-    add(charts: readonly ChartInfo[]) {
+    add(charts: readonly ChartInfo[], reveal = true) {
       if (!charts.length) return;
-      history.add(charts); zoom = 1; variables.hidden = true; panel.hidden = false; render();
+      history.add(charts); zoom = 1; if (reveal) { variables.hidden = true; panel.hidden = false; } render();
     },
     clear,
     refresh: render,

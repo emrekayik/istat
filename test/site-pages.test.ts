@@ -41,6 +41,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   class Node {
     clientWidth = 640; clientHeight = 178;
     value = ""; textContent = ""; innerHTML = ""; disabled = false; hidden = false; checked = false;
+    className = "";
     dataset: Record<string, string> = {};
     styles = new Map<string, string>();
     style = { setProperty: (name: string, value: string) => this.styles.set(name, value) };
@@ -108,7 +109,7 @@ async function checkBrowserApp(html: string, pageUrl: string) {
     },
     navigator: { language: "en" }, localStorage: { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) },
     console: { info() {}, warn: (error: unknown) => failures.push(String(error)), error: (error: unknown) => failures.push(String(error)) },
-    URL: BrowserURL, Blob, TextEncoder, TextDecoder, atob, performance,
+    URL: BrowserURL, Blob, TextEncoder, TextDecoder, atob, performance, setTimeout,
     fetch: async (url: string | URL) => {
       const file = Bun.file(localAsset(String(url)));
       return new Response(await file.exists() ? await file.text() : "Not found", { status: await file.exists() ? 200 : 404 });
@@ -239,6 +240,19 @@ async function checkBrowserApp(html: string, pageUrl: string) {
   await nodes.get("run-button")!.fire("click");
   await Bun.sleep(10);
   expect(nodes.get("chart-title")!.textContent).toBe("Trend");
+  code = "notebookValue = 12;";
+  await nodes.get("notebook-mode")!.fire("click");
+  expect(nodes.get("notebook")!.hidden).toBe(false);
+  await nodes.get("notebook-import-editor")!.fire("click");
+  code = "notebookValue+1\nplotLine([1 2 3]);";
+  await nodes.get("notebook-import-editor")!.fire("click");
+  await nodes.get("notebook-run-all")!.fire("click");
+  const notebookOutput = nodes.get("notebook-cells")!.children.flatMap(cell=>cell.children).filter(node=>node.className === "notebook-output").map(node=>node.textContent).join("\n");
+  expect(notebookOutput).toContain("13");
+  expect(nodes.get("notebook-cells")!.children.flatMap(cell=>cell.children).some(node=>node.className === "notebook-chart")).toBe(true);
+  expect(stored.has("istat-notebook-v1")).toBe(true);
+  await nodes.get("script-mode")!.fire("click");
+  expect(nodes.get("notebook")!.hidden).toBe(true);
   if (body.dataset.page === "playground") {
     expect(nodes.has("workspace-explorer-toggle")).toBe(true);
     expect(nodes.has("workspace-tools")).toBe(true);

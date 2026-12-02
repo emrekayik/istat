@@ -1,3 +1,4 @@
+import { setupNotebook } from "./notebook";
 import { setupHistorySearch } from "./history-search";
 import { setupVariables } from "./variables";
 import { completions, setupReplCompletion } from "./completion";
@@ -59,6 +60,7 @@ let selectedExample: EditorExample | undefined;
 let currentDocId = "language";
 let chartViewer: ReturnType<typeof setupChartPanel>;
 let variableViewer: ReturnType<typeof setupVariables>;
+let notebookViewer: ReturnType<typeof setupNotebook>;
 let statusKey = "status.ready";
 let statusKind: StatusKind = "ready";
 let replEnvironment = createEnvironment();
@@ -155,6 +157,7 @@ function setLanguage(next: Language): void {
   setStatus(statusKey, statusKind);
   chartViewer?.refresh();
   variableViewer?.refresh();
+  notebookViewer?.refresh();
   refreshWorkspace?.();
   if (!output.textContent) output.textContent = t("output.replIntro");
 }
@@ -773,7 +776,24 @@ async function init(): Promise<void> {
   selectDoc(currentDocId);
   chartViewer?.refresh();
   variableViewer?.refresh();
+  notebookViewer?.refresh();
 
+  notebookViewer = setupNotebook({
+    t, editorCode:()=>editor.getValue(), resizeEditor:()=>editor.resize(),
+    onBusy:busy=>{runButton.disabled=busy;replInput.disabled=busy;mustGet<HTMLButtonElement>('repl-submit').disabled=busy;},
+    run:code=>{
+      const previousCharts=new Set(replEnvironment.getCharts());
+      try {
+        const result=evaluate(code,replEnvironment);
+        const outputs=result.outputs.filter(entry=>!isSvg(entry.value)).map(entry=>entry.formatted);
+        if(!outputs.length && result.lastValue!==undefined && !isSvg(result.lastValue) && !code.trimEnd().endsWith(';'))outputs.push(formatValue(result.lastValue));
+        const charts=replEnvironment.getCharts().filter(chart=>!previousCharts.has(chart));
+        chartViewer.add(charts,false);
+        return {outputs,charts};
+      }catch(error){const message=errorMessage(error);return {outputs:[`${t('output.errorPrefix')}: ${message}`],charts:[],error:message};}
+      finally{variableViewer.refresh();}
+    },
+  });
   if (document.body.dataset.page === "playground") {
     refreshWorkspace = setupWorkspace(editor, t, downloadFile, result => { if (result.chart) chartViewer.add([result.chart]); });
   }

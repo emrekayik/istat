@@ -187,3 +187,19 @@ Editör ve REPL yerleşik fonksiyonları ve oturum değişkenlerini tamamlar. Ct
 **Değişkenler** sekmesi oturumdaki değerlerin türünü, boyutunu ve kısa önizlemesini gösterir. Bir satıra tıklayarak vektör, matris veya kayıt tablosunu inceleyin. Tablo görünümü ilk 50 satır ve 12 sütunla sınırlıdır; gösterilmeyen miktar bildirilir. Çalıştırmalar ve `clear` sonrası panel yenilenir.
 
 REPL’de Ctrl+R veya **Geçmiş** düğmesi kayıtlı/oturum içi komutlarda metin araması açar. Sonuçlar en yeniden eskiye sıralanır; oklarla seçip Enter ile komutu girişe getirin. Seçim kodu çalıştırmaz; Escape aramayı kapatır.
+
+## Notebook görünümü
+
+Editörün üzerindeki **Notebook** düğmesi hücre görünümünü açar. Hücre ekleyin,
+yukarı/aşağı taşıyın veya kaldırın; **Editördeki kodu ekle** açık kod dosyasını
+yeni bir hücreye kopyalar. Her hücreyi Çalıştır veya Ctrl/⌘+Enter ile, tüm
+hücreleri **Tümünü çalıştır** ile sırasıyla çalıştırın. İlk hatalı hücrede toplu
+çalıştırma durur. Sonuçlar ve grafikler hücrenin altında kalır; grafikler ayrıca
+grafik geçmişine eklenir. Hücreler, editör ve REPL aynı değişken oturumunu
+paylaşır; toplu çalıştırma oturumu sıfırlamaz. Köşeli parantezdeki sayı son
+çalıştırma sırasını gösterir. Düzenlenen ve takip eden hücrelerin sonuçları
+“Eski sonuç” olarak işaretlenir; yeniden çalıştırılana kadar önceki sonuçtur.
+
+Yalnız hücre kodları tarayıcıda saklanır; yenileme kodu otomatik çalıştırmaz,
+sonuçları veya değişkenleri geri yüklemez. En fazla 100 hücre, hücre başına
+100.000 ve toplam 1.000.000 karakter desteklenir.
