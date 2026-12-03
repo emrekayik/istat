@@ -40,7 +40,7 @@ jobs:
           test -f dist/site/data/docs.json
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         # Enable Pages once in Settings > Pages > Source: GitHub Actions.
         # GITHUB_TOKEN can deploy an existing site, but cannot create one.
 
