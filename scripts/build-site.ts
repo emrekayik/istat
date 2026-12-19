@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -147,7 +147,11 @@ const playgroundHtml = await new HTMLRewriter()
   .transform(new Response(homeHtml)).text();
 mkdirSync(join(output, "playground"), { recursive: true });
 await Bun.write(join(output, "playground/index.html"), playgroundHtml);
-cpSync(join(root, "web/styles.css"), join(output, "styles.css"));
+// Keep the cascade order and deliver one stylesheet on both pages.
+const styles = ["styles", "studio", "content", "responsive", "playground"]
+  .map(name => readFileSync(join(root, "web", name + ".css"), "utf8"))
+  .join("\n");
+writeFileSync(join(output, "styles.css"), styles);
 cpSync(join(root, "web/favicon.svg"), join(assetsOutput, "favicon.svg"));
 
 const aceDirectory = dirname(

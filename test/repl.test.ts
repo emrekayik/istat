@@ -11,7 +11,16 @@ describe("iStat terminal REPL", () => {
         callback();
       },
     });
-    const rl = createReplInterface(input, output);
+    // Bun selects its escape-sequence handler at interface creation.
+    const originalTerm = process.env.TERM;
+    let rl: ReturnType<typeof createReplInterface>;
+    try {
+      process.env.TERM = "xterm-256color";
+      rl = createReplInterface(input, output);
+    } finally {
+      if (originalTerm === undefined) delete process.env.TERM;
+      else process.env.TERM = originalTerm;
+    }
     const lines: string[] = [];
 
     const completed = new Promise<string[]>((resolve) => {

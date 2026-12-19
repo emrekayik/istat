@@ -1,4 +1,4 @@
-import { SQRT_TWO_PI, erf } from "./special";
+import { SQRT_TWO_PI } from "./special";
 import { assertFinite, assertPositive } from "./validation";
 import { gammaQ } from "../internal/gamma";
 
@@ -56,6 +56,8 @@ export function normalCdf(x: number, mean = 0, standardDeviation = 1): number {
   assertFinite(x, "x", "normalCdf");
   assertFinite(mean, "mean", "normalCdf");
   assertPositive(standardDeviation, "standardDeviation", "normalCdf");
-  const z = (x - mean) / (standardDeviation * Math.sqrt(2));
-  return 0.5 * (1 + erf(z));
+  const z = (x - mean) / standardDeviation;
+  // Compute the smaller tail directly so cancellation cannot erase it.
+  const tail = 0.5 * gammaQ(0.5, z * z / 2);
+  return z < 0 ? tail : 1 - tail;
 }

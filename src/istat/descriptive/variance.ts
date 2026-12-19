@@ -30,9 +30,13 @@ export function variance(data: Data, sample = true): number {
 
   const m = mean(data);
   let ss = 0;
+  let residual = 0;
   for (const x of data) {
     const d = x - m;
     ss += d * d;
+    residual += d;
   }
-  return ss / (sample ? n - 1 : n);
+  // Correct for rounding in the first-pass mean, especially at large offsets.
+  const centered = ss - (residual / n) * residual;
+  return centered / (sample ? n - 1 : n);
 }

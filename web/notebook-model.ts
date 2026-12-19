@@ -40,7 +40,11 @@ export class Notebook {
     this.cells.splice(index,1);if(!this.cells.length)this.add('');this.stale();
   }
   record(id:string,result:CellRunResult):void {
-    const cell=this.cells.find(c=>c.id===id);if(!cell)throw new RangeError('Unknown notebook cell');
+    const index = this.cells.findIndex(cell => cell.id === id);
+    const cell = this.cells[index];
+    if (!cell) throw new RangeError("Unknown notebook cell");
+    // Even unchanged code can mutate shared variables before returning or failing.
+    this.stale(index + 1);
     cell.result={...result,code:cell.code,execution:++this.execution};cell.state=result.error?'error':'done';
   }
   serialize():string {return JSON.stringify({version:1,cells:this.cells.map(c=>({code:c.code}))});}

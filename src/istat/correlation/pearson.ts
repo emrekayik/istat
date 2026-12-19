@@ -1,5 +1,5 @@
-import { covariance } from "./covariance";
-import { stdev } from "../descriptive/stdev";
+import { scaledCenter } from "../internal/center";
+import { assertEqualLengths, assertMinLength } from "../internal/validate";
 import type { Data } from "../internal/types";
 
 /**
@@ -22,10 +22,16 @@ import type { Data } from "../internal/types";
  * ```
  */
 export function pearson(x: Data, y: Data): number {
-  const cov = covariance(x, y, true);
-  const sx = stdev(x, true);
-  const sy = stdev(y, true);
-
-  if (sx === 0 || sy === 0) return NaN;
-  return cov / (sx * sy);
+  assertEqualLengths(x, y, "pearson");
+  assertMinLength(x, 2, "pearson");
+  const dx = scaledCenter(x).values;
+  const dy = scaledCenter(y).values;
+  let xx = 0, yy = 0, xy = 0;
+  for (let i = 0; i < x.length; i++) {
+    xx += dx[i]! ** 2;
+    yy += dy[i]! ** 2;
+    xy += dx[i]! * dy[i]!;
+  }
+  if (xx === 0 || yy === 0) return NaN;
+  return Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
 }

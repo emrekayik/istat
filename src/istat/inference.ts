@@ -26,7 +26,9 @@ function tail(t: number, df: number): number {
   if (!Number.isFinite(t)) return 0;
   const square = t * t;
   let probability: number;
-  if (square < df) probability = 0.5 * (1 - beta(square / (df + square), 0.5, df / 2));
+  // Near zero the central probability has the better resolved argument.
+  // In the tails evaluate the small probability directly, never as 1 - CDF.
+  if (square < Math.min(df, 2)) probability = 0.5 * (1 - beta(square / (df + square), 0.5, df / 2));
   else {
     const x = df / (df + square);
     const a = df / 2;

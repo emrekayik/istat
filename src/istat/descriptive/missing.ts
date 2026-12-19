@@ -1,3 +1,5 @@
+import { mean } from "./mean";
+import { variance } from "./variance";
 import { assertFinite } from "../internal/validate";
 import { median } from "./median";
 import { quantile, type QuantileOptions } from "./quantile";
@@ -109,9 +111,7 @@ export function fillna(
 export function nanmean(data: readonly unknown[]): number {
   const values = validNumbers(data, "nanmean");
   if (values.length === 0) return NaN;
-  let sum = 0;
-  for (const value of values) sum += value;
-  return sum / values.length;
+  return mean(values);
 }
 
 /**
@@ -166,15 +166,7 @@ export function nanvariance(
   const divisor = sample ? values.length - 1 : values.length;
   if (divisor <= 0) return NaN;
 
-  let sum = 0;
-  for (const value of values) sum += value;
-  const average = sum / values.length;
-  let squared = 0;
-  for (const value of values) {
-    const difference = value - average;
-    squared += difference * difference;
-  }
-  return squared / divisor;
+  return variance(values, sample);
 }
 
 /**

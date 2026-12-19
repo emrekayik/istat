@@ -1,6 +1,6 @@
 import { assertNonEmpty, assertFinite } from "../internal/validate";
 import type { Data, Matrix } from "../internal/types";
-import { mean } from "./mean";
+import { centered, scaledCenter } from "../internal/center";
 
 export function mode(data: Data): number[] {
   assertNonEmpty(data, "mode");
@@ -53,14 +53,14 @@ export function covarianceMatrix(data: Matrix, sample = true): number[][] {
   for (const row of data) {
     for (const value of row) assertFinite(value, "data value", "covarianceMatrix");
   }
-  const means = Array.from({ length: columns }, (_, column) =>
-    mean(data.map((row) => row[column]!))
+  const deviations = Array.from({ length: columns }, (_, column) =>
+    centered(data.map((row) => row[column]!)).values
   );
   return Array.from({ length: columns }, (_, i) =>
     Array.from({ length: columns }, (_, j) => {
       let total = 0;
-      for (const row of data) {
-        total += (row[i]! - means[i]!) * (row[j]! - means[j]!);
+      for (let k = 0; k < data.length; k++) {
+        total += deviations[i]![k]! * deviations[j]![k]!;
       }
       return total / divisor;
     })
@@ -73,8 +73,7 @@ function momentsInput(data: Data, fn: string): {
 } {
   assertNonEmpty(data, fn);
   for (const value of data) assertFinite(value, "data value", fn);
-  const average = mean(data);
-  const deviations = data.map((value) => value - average);
+  const deviations = scaledCenter(data).values;
   const variance = deviations.reduce((sum, value) => sum + value * value, 0) / data.length;
   return { deviations, standardDeviation: Math.sqrt(variance) };
 }

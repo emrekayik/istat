@@ -1,4 +1,4 @@
-import { mean } from "../descriptive/mean";
+import { scaledCenter } from "../internal/center";
 import { assertEqualLengths, assertMinLength, assertFiniteData } from "../internal/validate";
 import type { Data, LinearRegressionResult } from "../internal/types";
 
@@ -29,8 +29,8 @@ export function linearRegression(x: Data, y: Data): LinearRegressionResult {
   assertFiniteData(y, "linearRegression");
   assertMinLength(x, 2, "linearRegression");
 
-  const mx = mean(x);
-  const my = mean(y);
+  const cx = scaledCenter(x);
+  const cy = scaledCenter(y);
   const n = x.length;
 
   let num = 0;
@@ -38,10 +38,8 @@ export function linearRegression(x: Data, y: Data): LinearRegressionResult {
   let ssTot = 0;
 
   for (let i = 0; i < n; i++) {
-    const xi = x[i]!;
-    const yi = y[i]!;
-    const dx = xi - mx;
-    const dy = yi - my;
+    const dx = cx.values[i]!;
+    const dy = cy.values[i]!;
     num += dx * dy;
     den += dx * dx;
     ssTot += dy * dy;
@@ -51,13 +49,15 @@ export function linearRegression(x: Data, y: Data): LinearRegressionResult {
     throw new RangeError("linearRegression: variance of x values cannot be 0");
   }
 
-  const slope = num / den;
-  const intercept = my - slope * mx;
+  const scaledSlope = num / den;
+  const slope = scaledSlope * (cy.scale / cx.scale);
+  const intercept = (cy.origin - slope * cx.origin) + (cy.offset - slope * cx.offset);
+  const { origin: xOrigin, offset: xOffset } = cx;
+  const { origin: yOrigin, offset: yOffset } = cy;
 
   let ssRes = 0;
   for (let i = 0; i < n; i++) {
-    const yPred = slope * x[i]! + intercept;
-    const diff = y[i]! - yPred;
+    const diff = cy.values[i]! - scaledSlope * cx.values[i]!;
     ssRes += diff * diff;
   }
 
@@ -68,7 +68,7 @@ export function linearRegression(x: Data, y: Data): LinearRegressionResult {
     intercept,
     r2,
     predict(xVal: number): number {
-      return slope * xVal + intercept;
+      return yOrigin + (yOffset + slope * ((xVal - xOrigin) - xOffset));
     },
   };
 }

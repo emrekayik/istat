@@ -1,4 +1,4 @@
-import { mean } from "../descriptive/mean";
+import { centered } from "../internal/center";
 import { assertEqualLengths, assertMinLength } from "../internal/validate";
 import type { Data } from "../internal/types";
 
@@ -30,13 +30,13 @@ export function covariance(x: Data, y: Data, sample = true): number {
     assertMinLength(x, 1, "covariance (population)");
   }
 
-  const mx = mean(x);
-  const my = mean(y);
+  const cx = centered(x);
+  const cy = centered(y);
   const n = x.length;
   let sum = 0;
 
   for (let i = 0; i < n; i++) {
-    sum += (x[i]! - mx) * (y[i]! - my);
+    sum += cx.values[i]! * cy.values[i]!;
   }
 
   return sum / (sample ? n - 1 : n);
