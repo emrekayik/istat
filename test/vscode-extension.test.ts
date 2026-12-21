@@ -39,6 +39,21 @@ describe("VS Code iStat extension", () => {
     expect(snippets["Function definition"].body[0]).toContain("function");
   });
 
+  it("packages the extension runtime, language assets and MIT license", () => {
+    const manifest = JSON.parse(readFileSync("vscode-extension/package.json", "utf8"));
+    expect(manifest.repository.url).toBe("https://github.com/emrekayik/istat.git");
+    expect(manifest.repository.directory).toBe("vscode-extension");
+    expect(manifest.license).toBe("MIT");
+    expect(readFileSync("vscode-extension/LICENSE", "utf8")).toContain("Permission is hereby granted");
+    const assets = [
+      manifest.main, "builtins.cjs", "parser.cjs", "LICENSE", "README.md",
+      manifest.contributes.languages[0].configuration,
+      manifest.contributes.grammars[0].path,
+      manifest.contributes.snippets[0].path,
+    ];
+    expect([...manifest.files].sort()).toEqual(assets.map(path => path.replace(/^\.\//, "")).sort());
+  });
+
   it("suggests built-ins, language keywords, and symbols from the document", () => {
     class CompletionItem {
       label: string;

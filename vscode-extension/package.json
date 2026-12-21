@@ -5,6 +5,21 @@
   "version": "0.2.0",
   "publisher": "istat",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emrekayik/istat.git",
+    "directory": "vscode-extension"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "extension.cjs",
+    "builtins.cjs",
+    "parser.cjs",
+    "language-configuration.json",
+    "snippets/istat.json",
+    "syntaxes/istat.tmLanguage.json"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
