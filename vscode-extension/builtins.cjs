@@ -1,4 +1,11 @@
 module.exports = [
+  ["pairedTTest", "pairedTTest(x, y, nullDifference, level)", "Inference"],
+  ["cohensD", "cohensD(x, y)", "Inference"],
+  ["hedgesG", "hedgesG(x, y)", "Inference"],
+  ["shapiroWilk", "shapiroWilk(data)", "Inference"],
+  ["leveneTest", "leveneTest(groups, center)", "Inference"],
+  ["tukeyHSD", "tukeyHSD(groups, level)", "Inference"],
+  ["logisticRegression", "logisticRegression(x, y)", "Regression"],
   ["boxSummary", "boxSummary(data)", "Descriptive statistics"],
   ["plotBox", "plotBox(data, labels, title)", "Charts and output"],
   ["plotViolin", "plotViolin(data, labels, title, bandwidth)", "Charts and output"],

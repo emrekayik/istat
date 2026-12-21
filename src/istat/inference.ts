@@ -1,3 +1,5 @@
+import { centered } from "./internal/center";
+import { assertFiniteData } from "./internal/validate";
 import type { Data } from "./internal/types";
 import { mean } from "./descriptive/mean";
 import { variance } from "./descriptive/variance";
@@ -7,6 +9,9 @@ export * from "./inference/anova";
 export * from "./inference/chi-square";
 export * from "./inference/mann-whitney";
 export * from "./inference/bootstrap";
+export * from "./inference/tukey";
+export * from "./inference/shapiro";
+export * from "./inference/ranks";
 
 export interface ConfidenceInterval { lower: number; upper: number; level: number }
 export interface TTestResult {
@@ -113,4 +118,26 @@ export function welchTTest(x: Data, y: Data, level = 0.95): TTestResult {
     confidenceInterval: interval(estimate, se, df, level) };
 }
 
-export * from "./inference/ranks";
+/** Two-sided test on aligned x-y differences. */
+export function pairedTTest(x: Data, y: Data, nullDifference = 0, level = 0.95): TTestResult {
+  if (x.length !== y.length) throw new RangeError("pairedTTest: lengths must be equal");
+  assertFiniteData(x, "pairedTTest");
+  assertFiniteData(y, "pairedTTest");
+  return tTest(x.map((value, i) => value - y[i]!), nullDifference, level);
+}
+
+/** Independent groups, signed x-y difference in pooled sample SD units. */
+export function cohensD(x: Data, y: Data): number {
+  const a = sample(x), b = sample(y);
+  const weight = (a.n - 1) / (a.n + b.n - 2);
+  const pooled = weight * a.variance + (1 - weight) * b.variance;
+  if (pooled === 0) throw new RangeError("cohensD: pooled variance must be positive");
+  const difference = (a.average - b.average) + (centered(x).offset - centered(y).offset);
+  return difference / Math.sqrt(pooled);
+}
+
+export function hedgesG(x: Data, y: Data): number {
+  const d = cohensD(x, y);
+  const half = (x.length + y.length - 2) / 2;
+  return d * Math.exp(logGamma(half) - logGamma(half - 0.5) - Math.log(half) / 2);
+}

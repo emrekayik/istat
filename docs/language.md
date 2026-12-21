@@ -407,3 +407,39 @@ view lists group summaries.
 TypeScript APIs: `boxPlotToSvg(groups, labels?, options?)` and
 `violinPlotToSvg(groups, labels?, options?)`, always with group rows.
 Options accept standard SVG settings and `bandwidth` for violins.
+
+## Paired tests, group comparisons and effect sizes
+
+```istat
+before = [12 9 14 10 8]
+after = [9 8 11 7 9]
+delta = before - after
+shapiroWilk(delta).pValue
+pairedTTest(before, after, 0, 0.95).confidenceInterval
+
+groups = [1 2 4 7 9; 2 3 4 5 8; 4 5 6 8 12]
+leveneTest(groups, "median").pValue
+anovaOneWay(groups).pValue
+tukeyHSD(groups, 0.95).comparisons
+cohensD([1 2 4 7 9], [4 5 6 8 12])
+hedgesG([1 2 4 7 9], [4 5 6 8 12])
+```
+
+Paired differences follow the order of the inputs. Shapiro–Wilk requires
+3–5000 nonconstant observations. Levene accepts `"mean"` or the default
+`"median"`. Tukey reports simultaneous intervals and adjusted p-values for
+one-based pairs of group rows. Cohen's d and Hedges' g use independent groups
+and the pooled sample standard deviation.
+
+## Binary logit model
+
+```istat
+X = [0; 0; 0; 1; 1; 1]
+model = logisticRegression(X, [0 0 1 0 1 1])
+model.coefficients
+model.standardErrors
+model.predict([1])
+```
+
+Rows are observations. The intercept is included automatically. Prediction
+returns the probability of a 1 for a new row.

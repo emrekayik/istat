@@ -1,3 +1,6 @@
+import { centered } from "../internal/center";
+import { median } from "../descriptive/median";
+import { assertFiniteData } from "../internal/validate";
 import type { Data } from "../internal/types";
 import { mean } from "../descriptive/mean";
 import { regularizedBeta } from "../internal/beta";
@@ -39,4 +42,18 @@ export function anovaOneWay(groups: readonly Data[]): AnovaResult {
   const pValue = regularizedBeta(dfWithin / (dfWithin + dfBetween * statistic), dfWithin / 2, dfBetween / 2);
   return { statistic, pValue, dfBetween, dfWithin, sumSquaresBetween: between,
     sumSquaresWithin: within, etaSquared: between === 0 ? 0 : 1 / (1 + within / between), groupMeans, groupSizes };
+}
+
+/** Levene test, or the Brown-Forsythe variant when centered at the median. */
+export function leveneTest(groups: readonly Data[], center: "median" | "mean" = "median") {
+  if (center !== "median" && center !== "mean") throw new RangeError("leveneTest: center must be median or mean");
+  const deviations = groups.map(group => {
+    if (!Array.isArray(group) || group.length < 2) throw new RangeError("leveneTest: need two observations per group");
+    assertFiniteData(group, "leveneTest");
+    const { values } = centered(group);
+    const location = center === "median" ? median(values) : 0;
+    return values.map(value => Math.abs(value - location));
+  });
+  const { statistic, pValue, dfBetween, dfWithin } = anovaOneWay(deviations);
+  return { statistic, pValue, dfBetween, dfWithin, center };
 }

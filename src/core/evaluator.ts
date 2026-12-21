@@ -281,7 +281,14 @@ export class Environment {
       }),
     );
 
-    // --- istat Correlation ---
+    // --- Inference and effect sizes ---
+    this.registerFunction("pairedTTest", (x, y, nullDifference = 0, level = 0.95) =>
+      istat.pairedTTest(toArray(x), toArray(y), Number(nullDifference), Number(level)));
+    this.registerFunction("cohensD", (x, y) => istat.cohensD(toArray(x), toArray(y)));
+    this.registerFunction("hedgesG", (x, y) => istat.hedgesG(toArray(x), toArray(y)));
+    this.registerFunction("shapiroWilk", data => istat.shapiroWilk(toArray(data)));
+    this.registerFunction("leveneTest", (groups, center = "median") => istat.leveneTest(groups, center));
+    this.registerFunction("tukeyHSD", (groups, level = 0.95) => istat.tukeyHSD(groups, Number(level)));
     this.registerFunction("anovaOneWay", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("anova", (groups) => istat.anovaOneWay(groups));
     this.registerFunction("regressionDiagnostics", (x, y) => istat.regressionDiagnostics(toArray(x), toArray(y)));
@@ -351,6 +358,7 @@ export class Environment {
     );
 
     // --- istat Regression ---
+    this.registerFunction("logisticRegression", (x, y) => istat.logisticRegression(x, toArray(y)));
     this.registerFunction("linreg", (x, y) =>
       istat.linearRegression(toArray(x), toArray(y)),
     );

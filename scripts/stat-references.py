@@ -7,7 +7,7 @@ import subprocess
 
 import numpy as np
 import scipy
-from scipy import stats
+from scipy import optimize, special, stats
 
 cases = []
 expressions = []
@@ -147,6 +147,71 @@ for field, func, values in [
 ]:
     for i, v in enumerate(values):
         add("regressionDiagnostics",shifted,f"{func}(lm({b}~{a}))[{i+1}]",v,f"{field}.{i}")
+
+# Paired differences, pooled standardized differences and exact Hedges correction.
+for n in [5, 11, 20, 50]:
+    x = [rng.randrange(-8, 12) for _ in range(n)]
+    y = [rng.randrange(-5, 17) for _ in range(n)]
+    a, b = vec(x), vec(y)
+    paired = stats.ttest_rel(x, y)
+    expr = f"t.test({a},{b},paired=TRUE)"
+    hypothesis("pairedTTest", [x,y], expr, paired)
+    for i, bound in enumerate(paired.confidence_interval()):
+        add("pairedTTest", [x,y], expr+f"$conf.int[{i+1}]", bound, ["confidenceInterval.lower","confidenceInterval.upper"][i])
+    y = y + [4]
+    b = vec(y)
+    df = len(x)+len(y)-2
+    diff = stats.ttest_ind(x,y).statistic * np.sqrt(1/len(x)+1/len(y))
+    d = f"(mean({a})-mean({b}))/sqrt((({n}-1)*var({a})+{n}*var({b}))/{df})"
+    add("cohensD", [x,y], d, diff)
+    add("hedgesG", [x,y], f"({d})*exp(lgamma({df}/2)-lgamma(({df}-1)/2))/sqrt({df}/2)",
+        diff * np.exp(special.gammaln(df/2)-special.gammaln((df-1)/2))/np.sqrt(df/2))
+
+for n in [3,4,5,6,10,11,12,30,100,500]:
+    sample = [round(rng.gauss(0,1),5) for _ in range(n)]
+    hypothesis("shapiroWilk", [sample], f"shapiro.test({vec(sample)})", stats.shapiro(sample))
+
+for groups in [
+    [[1,2,4,7,9],[2,3,4,5,8],[4,5,6,8,12]],
+    [[1,2,4,8],[1,3,5,6,8],[5,6,7,8,10,11],[4,6,7,8]],
+]:
+    group = f"factor(rep(1:{len(groups)},{vec(list(map(len,groups)))}))"
+    data = vec(sum(groups,[]))
+    for center in ["median", "mean"]:
+        lev = f"local({{x={data};g={group};z=abs(x-ave(x,g,FUN={center}));oneway.test(z~g,var.equal=TRUE)}})"
+        hypothesis("leveneTest",[groups,center],lev,stats.levene(*groups,center=center))
+    hsd = stats.tukey_hsd(*groups)
+    ci = hsd.confidence_interval()
+    k = 0
+    for i in range(len(groups)):
+        for j in range(i+1,len(groups)):
+            # R orders its contrasts as j-i. iStat and SciPy use i-j.
+            r = f'local({{x={data};g={group};TukeyHSD(aov(x~g))$g["{j+1}-{i+1}",]}})'
+            for field, value, ref in [
+                ("difference",hsd.statistic[i,j],f'-{r}["diff"]'),
+                ("adjustedPValue",hsd.pvalue[i,j],f'{r}["p adj"]'),
+                ("confidenceInterval.lower",ci.low[i,j],f'-{r}["upr"]'),
+                ("confidenceInterval.upper",ci.high[i,j],f'-{r}["lwr"]')
+            ]:
+                add("tukeyHSD",[groups],ref,value,f"comparisons.{k}.{field}")
+            k += 1
+
+# Solve the unpenalized Bernoulli score equations independently of R glm.
+for columns in [1,2,3]:
+    X = np.array([[rng.randrange(-3,4) for _ in range(columns)] for _ in range(48)])
+    A = np.column_stack((np.ones(len(X)),X))
+    y = [int(rng.random() < special.expit(.2 + .35*sum(row))) for row in X]
+    fit = optimize.root(lambda beta: A.T @ (special.expit(A@beta)-y), np.zeros(columns+1), tol=1e-12)
+    assert np.linalg.norm(fit.fun) < 1e-10
+    prob = special.expit(A@fit.x)
+    se = np.sqrt(np.diag(np.linalg.inv(A.T @ ((prob*(1-prob))[:,None]*A))))
+    args = [X.tolist(),y]
+    m = f"glm({vec(y)}~{matrix(args[0])},family=binomial(),control=glm.control(epsilon=1e-14))"
+    for i, beta in enumerate(fit.x):
+        add("logisticRegression",args,f"coef({m})[{i+1}]",beta,"intercept" if i==0 else f"coefficients.{i-1}")
+        add("logisticRegression",args,f"sqrt(diag(vcov({m})))[{i+1}]",se[i],f"standardErrors.{i}")
+    add("logisticRegression",args,f"logLik({m})",sum(stats.bernoulli.logpmf(y,prob)),"logLikelihood")
+    add("logisticRegression",args,f"fitted({m})[1]",prob[0],"fitted.0")
 
 expr = "c(\n" + ",\n".join(expressions) + "\n)"
 webr_dir = os.getenv("WEBR_DIR")

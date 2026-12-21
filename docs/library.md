@@ -366,3 +366,42 @@ view lists group summaries.
 TypeScript APIs: `boxPlotToSvg(groups, labels?, options?)` and
 `violinPlotToSvg(groups, labels?, options?)`, always with group rows.
 Options accept standard SVG settings and `bandwidth` for violins.
+
+## Paired observations, effect sizes and group comparisons
+
+These functions are flat exports of iStat. Inputs must be finite. Clean missing
+pairs together to preserve their alignment.
+
+| Call | Interpretation |
+| --- | --- |
+| `pairedTTest(x, y, nullDifference = 0, level = 0.95)` | Two-sided one-sample t-test on aligned differences x − y. Returns the same fields as `tTest`, including the interval for the mean difference. |
+| `cohensD(x, y)` | Signed mean difference x − y divided by the pooled sample standard deviation for two independent groups. |
+| `hedgesG(x, y)` | Cohen's d multiplied by the exact small-sample correction Γ(ν/2)/(√(ν/2) Γ((ν−1)/2)), with ν = nx + ny − 2. |
+| `shapiroWilk(data)` | Shapiro–Wilk W and lower-tail p-value for a nonconstant sample of 3–5000 observations. Returns `statistic`, `pValue` and `n`. Uses the exact distribution at n = 3 and Royston's AS R94 approximations above 3. |
+| `leveneTest(groups, center = "median")` | Equality of variances via one-way ANOVA on absolute deviations. The default uses Brown–Forsythe centering. Pass `"mean"` for classical Levene. Returns `statistic`, `pValue`, `dfBetween`, `dfWithin` and `center`. |
+| `tukeyHSD(groups, level = 0.95)` | Simultaneous pairwise comparisons under independent normal errors with a common variance. Uses the Tukey–Kramer standard error for unequal group sizes. |
+
+Each group is a row with at least two observations. Tukey results contain
+`criticalValue`, `dfWithin` and `comparisons`. Each comparison contains one-based
+`group1` and `group2`, the signed `difference` (first minus second), the absolute
+studentized range `statistic`, family-wise `adjustedPValue`, and a simultaneous
+`confidenceInterval` with `lower`, `upper` and `level`. The range distribution is
+evaluated numerically. Runtime grows with the number of pairs.
+
+## Binary logistic regression
+
+`logisticRegression(X, y)` fits a Bernoulli logit model by maximum likelihood
+with an intercept and no penalty. Supply an observation-by-feature matrix
+without an intercept column and a vector containing both 0 and 1. Use more
+observations than fitted parameters. Rank deficiency, separation and failure
+to converge can prevent a finite fit.
+
+```ts
+import { logisticRegression } from "./src/istat";
+const model = logisticRegression([[0],[0],[0],[1],[1],[1]], [0,0,1,0,1,1]);
+model.predict([1]); // estimated probability of class 1, about 0.667
+```
+
+`intercept` and `coefficients` use log-odds units. `standardErrors` starts with
+the intercept and follows the predictor order. `fitted` gives the training
+probabilities. `logLikelihood` is the maximized Bernoulli log likelihood.
